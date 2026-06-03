@@ -1,0 +1,43 @@
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/">
+      <span class="logo">◆</span>
+      <span>
+        <strong>{{ 'app.brand' | transloco }}</strong>
+        <small>{{ 'app.subtitle' | transloco }}</small>
+      </span>
+    </a>
+
+    <app-language-switcher
+      class="lang"
+      [languages]="i18n.languages"
+      [current]="i18n.current()"
+      (changed)="i18n.use($event)" />
+
+    <nav>
+      <a class="nav-item home" routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        🏠 {{ 'nav.home' | transloco }}
+      </a>
+
+      @for (group of groups(); track group.category) {
+        <div class="group">
+          <p class="group-title">{{ ('categories.' + group.category) | transloco }}</p>
+          @for (p of group.items; track p.slug) {
+            <a class="nav-item" [routerLink]="['/patterns', p.slug]" routerLinkActive="active">
+              <span class="ic">{{ p.icon }}</span> {{ p.name }}
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <footer class="side-footer">
+      <span class="tag">{{ 'nav.footerCats' | transloco: { n: groups().length } }}</span>
+    </footer>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

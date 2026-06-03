@@ -1,0 +1,534 @@
+{
+  "app": {
+    "brand": "Frontend Patterns",
+    "subtitle": "Angular 22 · standalone · signals"
+  },
+  "lang": {
+    "label": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "footerCats": "v0.1 · {{n}} categories"
+  },
+  "shell": {
+    "plain": "🧠 In plain words",
+    "problem": "🧩 Problem",
+    "solution": "✅ Solution",
+    "analogy": "🌍 Real-world analogy",
+    "whenToUse": "🎯 When to use it",
+    "pros": "👍 Pros",
+    "cons": "👀 Watch out for",
+    "demo": "Live demo",
+    "code": "Code"
+  },
+  "categories": {
+    "Creacional": "Creational",
+    "Estructural": "Structural",
+    "De comportamiento": "Behavioral",
+    "Arquitectónico": "Architectural"
+  },
+  "home": {
+    "tag": "Angular 22",
+    "title": "Design patterns in the frontend",
+    "lead": "Interactive catalog of the most common frontend design patterns, built with modern Angular: <strong>standalone components</strong>, <strong>signals</strong>, <strong>zoneless</strong> and the new control-flow syntax. Each pattern includes a live demo, the problem it solves and its code.",
+    "cta": "View demo →"
+  },
+  "requestLog": {
+    "title": "Network traffic",
+    "subtitle": "(mock backend)",
+    "clear": "clear",
+    "empty": "No requests yet."
+  },
+  "patterns": {
+    "singleton": { "tagline": "A single shared instance across the whole app (providedIn: root services)." },
+    "observer": { "tagline": "Producers emit, many observers react (Signals and RxJS)." },
+    "strategy": { "tagline": "Interchangeable algorithms selectable at runtime." },
+    "facade": { "tagline": "A simple API hiding several subsystems (state facade)." },
+    "container-presentational": { "tagline": "Separates the \"what data\" (smart) from the \"how it looks\" (dumb)." },
+    "adapter": { "tagline": "Translates an external API into the model your app expects." },
+    "factory": { "tagline": "A single place decides which concrete object to create by type." },
+    "builder": { "tagline": "Builds complex objects step by step with a fluent API." },
+    "decorator": { "tagline": "Adds responsibilities by wrapping the object, without inheritance." },
+    "composite": { "tagline": "Part-whole trees: treats the leaf and the container alike." },
+    "command": { "tagline": "Actions as objects: undo/redo, queue, log." },
+    "state": { "tagline": "The object changes behavior when its internal state changes." },
+    "chain-of-responsibility": { "tagline": "The request travels down a line of handlers until one handles it." },
+    "proxy": { "tagline": "A stand-in with the same face that controls access (cache, lazy, permissions)." },
+    "abstract-factory": { "tagline": "Creates families of objects that match each other (themes, UI kits)." },
+    "mediator": { "tagline": "Components coordinate through a central hub, not with each other." }
+  },
+  "singleton": {
+    "demo": {
+      "catalog": "🛍️ Catalog",
+      "instance": "instance #",
+      "cart": "Cart",
+      "empty": "Empty — add something from the catalog.",
+      "clear": "Clear",
+      "hint": "Notice the <code>instanceId</code>: it's identical in both widgets even though they're different components. That's proof they share a single instance.",
+      "usageTitle": "Injection in two components"
+    },
+    "intent": "Ensures a class has a single instance and a global access point to it.",
+    "problem": "Several parts of the app need to share the same state (cart, session, config). If each one creates its own copy, the data goes out of sync.",
+    "solution": "A service with providedIn: 'root'. Angular instantiates it once in the root injector; everyone who injects it receives the SAME instance.",
+    "plain": "A single copy for the whole app. No matter where you ask for it, you always get the SAME one, so everybody sees and changes the same data.",
+    "analogy": "A country's government. Whoever forms it, there is only ONE 'Government of X': a single point everyone refers to, with no loose copies.",
+    "whenToUse": [
+      "You need exactly one shared instance: configuration, session, cart, cache.",
+      "You want global but controlled access, not a loose variable anyone can overwrite."
+    ],
+    "pros": [
+      "Guarantees a single instance across the whole app.",
+      "Reachable from anywhere without passing it around as a parameter."
+    ],
+    "cons": [
+      "It's global state: use it wisely, it can hide dependencies.",
+      "If not injected, it makes testing harder (in Angular it's injected, so it stays testable)."
+    ]
+  },
+  "observer": {
+    "demo": {
+      "emit": "📤 Emit sensor reading",
+      "emissions": "Emissions:",
+      "small1": "computed reacts to the signal",
+      "small2": "state derived from the reading",
+      "small3": "moving average via stream",
+      "status": { "noData": "no data", "hot": "HOT 🔥", "cold": "COLD 🧊", "ok": "OK ✅" },
+      "logEmpty": "effects log…",
+      "signalTitle": "Producer + observers with Signals",
+      "rxTitle": "Observer with RxJS (Subject + toSignal)"
+    },
+    "intent": "Defines a one-to-many dependency: when one object changes, all its observers are notified automatically.",
+    "problem": "One part of the app produces data that changes over time (temperature, events, state). Other parts must react without coupling to the producer or polling in a loop.",
+    "solution": "The producer exposes an observable stream. Consumers subscribe and react. In Angular: Signals (reactive pull) and RxJS (event push). Here you see both.",
+    "plain": "Instead of asking 'has it changed yet?' a thousand times, you subscribe once and get notified when it changes. Like following someone: the notification reaches you on its own.",
+    "analogy": "Subscribing to a magazine. You don't go to the kiosk every day to check for the new issue: you sign up once and it arrives at home as soon as it's published.",
+    "whenToUse": [
+      "A change in one place must be reflected in several places at once.",
+      "You don't know in advance how many parts will react, nor do you want to couple them to the producer.",
+      "You want to react to events instead of polling in a loop."
+    ],
+    "pros": [
+      "Decouples the emitter from the listeners.",
+      "You can add new observers without touching the emitter."
+    ],
+    "cons": [
+      "The order in which observers are notified is not guaranteed.",
+      "If you forget to unsubscribe you can cause memory leaks (with Signals, Angular handles it for you)."
+    ]
+  },
+  "strategy": {
+    "intent": "Defines a family of algorithms, encapsulates each one, and makes them interchangeable at runtime.",
+    "problem": "The discount calculation varies (percentage, fixed, by volume…). Solving it with giant if/else or switch statements makes the code rigid and hard to extend.",
+    "solution": "Each strategy implements the same interface (apply). The component only knows the interface: switching algorithms means assigning another object, without touching the calculation logic.",
+    "plain": "Several ways to do the same thing, and you pick which one to use on the fly. Like swapping tools without changing the recipe: the goal is the same, you just swap the 'how'.",
+    "analogy": "Getting to the airport. You can take a taxi, a bus or a bike: different 'strategies' for the same destination. You choose based on time and budget, but the destination doesn't change.",
+    "whenToUse": [
+      "You have several variants of an algorithm and want to switch between them at runtime.",
+      "You want to get rid of a giant if/else or switch that picks behavior.",
+      "You expect to add more variants in the future."
+    ],
+    "pros": [
+      "You add new algorithms without touching the code that uses them.",
+      "Each algorithm is isolated in its own place, easy to test on its own."
+    ],
+    "cons": [
+      "More objects or classes to maintain.",
+      "The client must know the strategies in order to pick one."
+    ],
+    "demo": {
+      "subtotal": "Subtotal (€)",
+      "strategyLabel": "Discount strategy",
+      "subtotalRow": "Subtotal",
+      "totalRow": "Total",
+      "saves": "You save",
+      "usageTitle": "Usage: interchangeable at runtime"
+    },
+    "opt": {
+      "none": "No discount",
+      "pct-10": "10% off",
+      "pct-25": "25% off",
+      "fixed-15": "€15 off",
+      "bulk": "By volume (tiered)"
+    }
+  },
+  "facade": {
+    "demo": {
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "free": "Free",
+      "vat": "VAT (21%)",
+      "total": "Total",
+      "clear": "Clear",
+      "facadeTitle": "checkout-facade.ts (orchestrates 3 subsystems)",
+      "usageTitle": "Component: only knows the facade"
+    },
+    "intent": "Provides a unified, simple interface over a set of complex subsystems.",
+    "problem": "A checkout depends on pricing, shipping and taxes. If each component coordinates the three services, logic gets duplicated and the UI couples to internal details.",
+    "solution": "A CheckoutFacade orchestrates PricingService + ShippingService + TaxService and exposes a minimal API (addItem, total…). The UI only talks to the facade.",
+    "plain": "A simple button that moves a bunch of complicated parts inside. You ask 'do X' and never deal with the mess behind it.",
+    "analogy": "Calling a shop to place an order. The operator is your facade: with a simple conversation they move warehouse, payment and delivery, without you talking to each department.",
+    "whenToUse": [
+      "You want a simple entry point to a complex subsystem or a library with a thousand options.",
+      "You want to decouple your code from third-party internal details.",
+      "You only need a small slice of all the available functionality."
+    ],
+    "pros": [
+      "The code that uses it becomes much simpler and more readable.",
+      "Isolates subsystem changes in a single place."
+    ],
+    "cons": [
+      "If you don't keep it in check, the facade can become a 'god object' that knows too much."
+    ]
+  },
+  "container-presentational": {
+    "demo": {
+      "reload": "Reload (smart)",
+      "favorites": "Favorites:",
+      "caption": "The smart one makes the real backend request (watch the traffic); the dumb one just receives the ready list.",
+      "dumbTitle": "Presentational (dumb): only input/output",
+      "smartTitle": "Container (smart): state + logic",
+      "loadingUsers": "Loading users…",
+      "noUsers": "No users."
+    },
+    "intent": "Splits components into 'smart' (they know where the data comes from) and 'dumb' (they just display it).",
+    "problem": "Mixing data fetching, state and rendering in a single component makes it hard to reuse and test, and couples the view to the data source.",
+    "solution": "The container manages state/logic and passes data via input(). The presentational only renders and emits events via output(). The dumb one is reusable and testable without mocks.",
+    "plain": "You split a component in two: one that knows 'where the data comes from' and another that only knows 'how to render it nicely'. The pretty one touches no logic.",
+    "analogy": "The chef and the waiter. The chef (container) prepares the dish with the ingredients; the waiter (presentational) only presents it and takes what the customer asks for, without cooking anything.",
+    "whenToUse": [
+      "You want to reuse the same visual part with different data sources.",
+      "You want 'dumb' components that are easy to test and view in isolation (e.g. Storybook).",
+      "You want to clearly separate logic from presentation."
+    ],
+    "pros": [
+      "Presentational components are reusable and predictable: inputs in, events out.",
+      "Separating logic and UI makes everything easier to maintain and test."
+    ],
+    "cons": [
+      "More files and indirection for small cases.",
+      "It can be overkill if the component is trivial."
+    ]
+  },
+  "adapter": {
+    "demo": {
+      "provider": "External provider:",
+      "legacy": "Legacy API (°F)",
+      "modern": "Modern API (°C)",
+      "loadingBackend": "asking the backend…",
+      "raw": "Raw response (incompatible)",
+      "internal": "Internal model (Weather)",
+      "loading": "loading…",
+      "hint": "Switch the provider: the <em>raw response</em> coming from the backend changes shape, but the <em>internal model</em> the UI sees is identical.",
+      "usageTitle": "The UI always consumes Weather"
+    },
+    "intent": "Converts the interface of a class/service into another the client expects, letting incompatible classes collaborate.",
+    "problem": "You integrate several data providers (third-party APIs) with different formats: snake_case, Fahrenheit, different keys. Adapting the UI to each one makes it fragile.",
+    "solution": "One adapter per provider translates its raw response into the internal model (Weather). The UI always consumes the same shape, unaware of external differences.",
+    "plain": "A translator between two things that don't understand each other. You put a piece in the middle that converts from one format to the other, and each side keeps speaking its own language.",
+    "analogy": "The plug adapter when travelling. Your plug from one country doesn't fit another's socket; the adapter has the shape of one on one side and the other on the other side, and everything works.",
+    "whenToUse": [
+      "You want to use an existing class or API but its interface doesn't match yours.",
+      "You integrate external data in another format (another API, another provider) into the model your app expects.",
+      "You can't (or don't want to) modify the original code."
+    ],
+    "pros": [
+      "You reuse existing code even if it doesn't fit out of the box.",
+      "All the conversion lives in one place, separate from the rest of the logic."
+    ],
+    "cons": [
+      "Adds an extra layer of indirection.",
+      "Too many different adapters can make the flow harder to follow."
+    ]
+  },
+  "factory": {
+    "demo": {
+      "hint": "Click to manufacture notifications. The view doesn't know how to build any: it just calls <code>createNotification(type, msg)</code>.",
+      "empty": "No notifications — make one ☝️",
+      "usageTitle": "Usage: the client doesn't know the concrete classes",
+      "title": { "success": "Success", "error": "Error", "warning": "Warning", "info": "Information" },
+      "msg": { "success": "Payment completed!", "error": "Card declined", "warning": "Low stock", "info": "Version 22 available" }
+    },
+    "intent": "Defines an interface for creating objects, but delegates to a single place the decision of which concrete class to instantiate.",
+    "problem": "All over the app you see 'new SuccessNotification()', 'new ErrorNotification()'… Every spot knows the concrete classes, and if they change or a new type appears, you must touch a thousand places.",
+    "solution": "A factory function takes the type and returns the already-configured product. Components ask for 'a notification of type X' without coupling to the concrete construction.",
+    "plain": "You ask 'give me one of type X' and a function decides exactly what to build. You never do 'new' of anything concrete: you just say what you want.",
+    "analogy": "Ordering at a pizzeria counter. You say 'a margherita' and the kitchen decides which dough, oven and cook to use. You don't go in to assemble it piece by piece.",
+    "whenToUse": [
+      "You decide at runtime which concrete object to create based on a type or parameter.",
+      "You want to centralize creation so you don't scatter 'new Thing()' all over the code.",
+      "You expect new types to appear and don't want to touch whoever uses them."
+    ],
+    "pros": [
+      "The client doesn't couple to concrete classes, only to the type it asks for.",
+      "Adding a new type is one more entry in the factory, nothing else changes."
+    ],
+    "cons": [
+      "If there are tons of types, the factory can grow into branches or subclasses."
+    ]
+  },
+  "builder": {
+    "demo": {
+      "size": "Size",
+      "crustLabel": "Base",
+      "crust": { "fina": "thin", "gruesa": "thick", "rellena": "stuffed" },
+      "pizza": "Pizza",
+      "noExtras": "no extras",
+      "chainTitle": "Your selection, as a fluent chain"
+    },
+    "intent": "Separates the construction of a complex object from its representation, letting you build it step by step with a fluent API.",
+    "problem": "An object with many options (size, base, N ingredients, extras…) ends up with telescoping ten-parameter constructors or half-initialized objects.",
+    "solution": "A builder offers chainable methods (size, crust, addTopping) that accumulate the configuration; build() assembles and returns the final product, already validated and calculated.",
+    "plain": "You assemble something complex step by step, choosing only what you want, and at the end you say 'build it'. Goodbye to constructors with fifteen parameters where you can't remember which is which.",
+    "analogy": "Ordering a custom sandwich. You pick the bread, then add ingredients one by one, sauces… and finally 'to go'. You add steps and the result is built from YOUR choices.",
+    "whenToUse": [
+      "An object has many options and most of them are optional.",
+      "You want to avoid the 'telescoping constructor' of a thousand parameters in an impossible-to-remember order.",
+      "The same construction process must be able to produce different variants."
+    ],
+    "pros": [
+      "Readable, step-by-step, self-explanatory construction.",
+      "You reuse the same process for different configurations."
+    ],
+    "cons": [
+      "For simple objects, writing the builder class is more code than it's worth."
+    ]
+  },
+  "decorator": {
+    "demo": {
+      "hint": "Start from an <code>Espresso</code> and stack extras. Each one WRAPS the previous one, keeping the <code>Beverage</code> interface.",
+      "addon": { "milk": "🥛 Milk", "caramel": "🍯 Caramel", "cream": "🍦 Cream", "shot": "☕ Extra shot" },
+      "wrapTitle": "Stacking decorators = wrapping"
+    },
+    "intent": "Adds responsibilities to an object dynamically by wrapping it, as a flexible alternative to inheritance.",
+    "problem": "Covering every combination of extras (coffee+milk, coffee+milk+cream, coffee+caramel…) with subclasses causes an unmaintainable combinatorial explosion.",
+    "solution": "Each extra is a decorator that wraps the beverage and shares its interface: it delegates to the inner one and adds its cost/description. They stack at runtime in any order and amount.",
+    "plain": "You wrap something to add extras, like putting on layers of clothing. Each layer adds without changing the one underneath, and you can combine or remove them as you like.",
+    "analogy": "Dressing in layers. A T-shirt, a sweater on top if it's cold, a raincoat on top if it rains. Each garment adds something and you put them on or take them off as needed, without changing the ones underneath.",
+    "whenToUse": [
+      "You want to add responsibilities to concrete objects without creating a subclass for every combination.",
+      "You need to stack or remove features at runtime.",
+      "Inheritance falls short because the combinations blow up."
+    ],
+    "pros": [
+      "You combine behaviors without a subclass explosion.",
+      "You add or remove 'layers' at runtime, in any amount."
+    ],
+    "cons": [
+      "Many small layers can be hard to follow when debugging.",
+      "Sometimes the order in which you wrap matters."
+    ]
+  },
+  "composite": {
+    "demo": {
+      "hint": "Same <code>size()</code> method on files and folders. The root measures <strong>{{size}}</strong> by summing recursively. Click a folder to collapse it.",
+      "usageTitle": "Uniform traversal: no 'if file / if folder'"
+    },
+    "intent": "Composes objects into tree structures to represent part-whole hierarchies and treats an individual object the same as a composition.",
+    "problem": "A file system, a menu or nested comments mix leaves and containers. If the code asks 'is it a file or a folder?' on every traversal, it fills up with fragile conditionals.",
+    "solution": "Leaves (FileLeaf) and composites (Folder) implement the same FsNode interface. Calling size() works on both: the folder simply delegates and sums. The client walks the tree without asking the type.",
+    "plain": "You treat a single thing and a group of things the same way. You ask a folder for its 'size' just like a file, and the folder takes care of summing what's inside, however many levels deep.",
+    "analogy": "An army's hierarchy. An order is given at the top and flows down on its own: army → divisions → brigades → platoons → soldiers. Each level passes it down the same way, without treating a general differently from a soldier.",
+    "whenToUse": [
+      "Your data forms a tree: folders, menus, nested comments, an org chart.",
+      "You want to apply an operation to the whole tree without distinguishing leaf from branch.",
+      "You want to add new node types without rewriting the traversal."
+    ],
+    "pros": [
+      "You work with complex structures as if they were simple objects.",
+      "You add new node types without breaking the code that walks the tree."
+    ],
+    "cons": [
+      "If the node types are very different, forcing a common interface can feel artificial."
+    ]
+  },
+  "command": {
+    "demo": {
+      "value": "value",
+      "undo": "Undo",
+      "redo": "Redo",
+      "history": "history:",
+      "empty": "empty",
+      "invokerTitle": "Invoker with undo/redo stacks"
+    },
+    "intent": "Encapsulates a request as an object, allowing you to parameterize, queue, log and undo operations.",
+    "problem": "You want undo/redo, to log actions or queue them, but the logic is embedded in click handlers. There's no way to revert 'the last one' or to treat actions as data.",
+    "solution": "Each action is a Command object with execute() and undo(). The invoker stacks what's been executed: undo pops from the stack and applies undo(); redo runs execute() again. The invoker doesn't know each command's details.",
+    "plain": "You turn each action into an object that knows 'do it' and 'undo it'. By stacking them, you get undo and redo almost for free.",
+    "analogy": "A restaurant order ticket. The waiter writes your order on a slip (the command) and takes it to the kitchen. That slip can be queued, repeated or cancelled, and the cook never needs to talk to you.",
+    "whenToUse": [
+      "You need undo/redo, to queue actions or keep a history.",
+      "You want to trigger the same action from several places (button, menu, keyboard shortcut).",
+      "You want to separate 'what is requested' from 'how and when it runs'."
+    ],
+    "pros": [
+      "Undo/redo, queues and history almost for free.",
+      "Decouples who triggers the action from who actually runs it."
+    ],
+    "cons": [
+      "One more object (or function) per action.",
+      "Undo must be the EXACT inverse of execute, or the history gets corrupted."
+    ]
+  },
+  "state": {
+    "demo": {
+      "label": {
+        "carrito": "In the cart", "pagado": "Paid", "preparando": "Preparing",
+        "enviado": "Shipped", "entregado": "Delivered", "cancelado": "Cancelled"
+      },
+      "desc": {
+        "carrito": "The order is being assembled. It can be paid or emptied.",
+        "pagado": "Payment confirmed. It can still be refunded.",
+        "preparando": "The warehouse is packing the order.",
+        "enviado": "On its way. Just wait for delivery.",
+        "entregado": "Final state: the customer received the order.",
+        "cancelado": "Final state: the order was cancelled."
+      },
+      "action": {
+        "pay": "Pay", "empty": "Empty", "prepare": "Prepare",
+        "refund": "Refund", "ship": "Ship", "deliver": "Mark delivered"
+      },
+      "finalState": "Final state.",
+      "reset": "Reset",
+      "usageTitle": "The view has no if: it reads the current state"
+    },
+    "intent": "Lets an object change its behavior when its internal state changes, as if it changed class.",
+    "problem": "An order's logic fills up with 'if (state === ...)': which buttons to show, which transitions to allow. Each new state forces you to touch all those scattered conditionals.",
+    "solution": "Each state describes itself: its appearance and its valid transitions. The view just reads the current state and offers its actions. Adding a state is one more entry in the table, without touching the rest.",
+    "plain": "The object behaves differently depending on which 'mode' it's in, and each mode knows which others it can move to. That gets rid of the giant ifs scattered all over the code.",
+    "analogy": "A traffic light (or your phone). When it's 'locked', the buttons do one thing; when 'unlocked', something else. The same button changes its effect depending on the state it's in.",
+    "whenToUse": [
+      "An object has states with clear transition rules: order, document, media player.",
+      "You have if/switch over the state repeated in many methods.",
+      "You want adding a new state to not force touching all those conditionals."
+    ],
+    "pros": [
+      "Each state lives in its own place: easy to read and extend.",
+      "Adding a state doesn't force touching the others' behavior."
+    ],
+    "cons": [
+      "For just 2-3 very simple states it can be over-engineering.",
+      "More objects or state tables to maintain."
+    ]
+  },
+  "chain-of-responsibility": {
+    "demo": {
+      "hint": "Configure the request and press <strong>Send</strong>. You'll see which links it passes and which one stops it. The order is Auth → Validation → Rate limit → Cache → System.",
+      "toggle": { "authenticated": "🔐 Authenticated", "validData": "🧪 Valid data", "rate": "🚦 Under the limit", "cached": "⚡ Has cache" },
+      "send": "📨 Send request",
+      "passes": "passes →",
+      "stops": "stops:",
+      "usageTitle": "Build the chain and send"
+    },
+    "intent": "Passes a request along a chain of handlers; each one decides whether to process it or pass it to the next.",
+    "problem": "A request must pass several checks in order (authentication, validation, rate limit, cache…). Crammed into a single method they become nested ifs impossible to reorder or reuse separately.",
+    "solution": "Each check is an independent handler with a reference to the next. It processes and stops, or lets it pass. You build the chain by linking them: adding, removing or reordering steps doesn't touch the others.",
+    "plain": "You pass a request down a line of reviewers. Each one decides: 'I'll handle this' or 'let the next one look at it'. The request moves on until someone handles it… or the line runs out.",
+    "analogy": "Tiered tech support. You call and a bot answers first; if it doesn't know, it passes you to a human agent; if not, to an engineer. Your problem moves up the chain until someone can solve it.",
+    "whenToUse": [
+      "A request must go through several steps in a specific order and any one can stop it.",
+      "You want to add, remove or reorder steps without touching the rest (middlewares, validations, interceptors).",
+      "You don't know in advance which handler will end up handling the request."
+    ],
+    "pros": [
+      "Decouples who issues the request from who ends up handling it.",
+      "Each step is a small, testable and reusable piece.",
+      "Reordering or inserting steps means changing links, not rewriting ifs."
+    ],
+    "cons": [
+      "A request could reach the end without anyone handling it (you must plan for that).",
+      "Following the flow hopping from link to link is harder to debug."
+    ]
+  },
+  "proxy": {
+    "demo": {
+      "hint": "Ask for a user. The first time it hits the backend (see the network traffic below); asking again returns instantly from cache and <strong>no new request appears</strong>. The client always calls the same <code>fetchUser(id)</code>.",
+      "user": "User",
+      "cached": "cached",
+      "clearCache": "Clear cache",
+      "realTrips": "Real trips to the network:",
+      "loadingNet": "loading from network…",
+      "cache": "⚡ cache",
+      "network": "🌐 network",
+      "usageTitle": "The client doesn't notice the proxy"
+    },
+    "intent": "Provides a substitute or stand-in for another object to control access to it, doing something before or after delegating.",
+    "problem": "You have an expensive service (slow network requests). Calling it every time wastes time, but putting the cache or lazy loading inside each client duplicates code, and sometimes you can't even touch the original class.",
+    "solution": "You create a proxy with the SAME interface as the service. The client talks to it without noticing the change; the proxy caches, defers or guards access and, when needed, delegates to the real object.",
+    "plain": "You put a middleman in front of the expensive object. It has the same face, so nobody notices the change, but inside it saves you work: it stores results, defers loads or controls who gets in.",
+    "analogy": "A credit card is a proxy for your bank account, which in turn is a proxy for your cash. All three work for paying (same interface), but the card saves you from carrying bills around.",
+    "whenToUse": [
+      "Lazy loading: creating a heavy object only when it's actually used (images, data).",
+      "Caching: storing results to avoid repeating expensive work (network requests).",
+      "Access control, logging or metrics around a service you don't want to modify."
+    ],
+    "pros": [
+      "You add behavior (cache, permissions…) without touching the service or the client.",
+      "The client doesn't notice the difference: same interface."
+    ],
+    "cons": [
+      "One more layer of indirection.",
+      "The response may take different times depending on whether it hits the real one (cache vs network)."
+    ]
+  },
+  "abstract-factory": {
+    "demo": {
+      "hint": "Switch the theme. The three elements are re-created from the SAME factory, so they always match. The code that renders them doesn't change.",
+      "theme": { "light": "☀️ Light", "dark": "🌙 Dark", "neon": "💜 Neon" },
+      "cardTitle": "Sample card",
+      "badge": "NEW",
+      "body": "Button, card and badge come from the <strong>{{name}}</strong> theme and match each other.",
+      "mainAction": "Primary action",
+      "usageTitle": "The client asks ONE factory and everything matches"
+    },
+    "intent": "Lets you create families of related objects (that must match each other) without coupling to their concrete classes.",
+    "problem": "You have a family of products (button, card, badge) with several variants (light, dark, neon). If you create them loose, you end up mixing a dark button with a light card: pieces that don't match.",
+    "solution": "An abstract factory declares one method per product (createButton, createCard…). Each concrete factory produces a complete, coherent set. The client asks ONE factory for the pieces and everything matches on its own.",
+    "plain": "Instead of making each piece separately (and risking they don't match), you pick a factory for a 'set' and it gives you all the matching pieces. Switch the factory and the whole set changes.",
+    "analogy": "Buying furniture from a single collection. You pick 'Nordic style' and the chair, table and sofa already match. You don't mix a Victorian chair with a modern sofa: they come from the same catalog.",
+    "whenToUse": [
+      "You need to create groups of objects that must be used together and match (theme systems, UI kits).",
+      "You want to swap the whole family at once without touching client code.",
+      "You want to guarantee that pieces from different variants don't get mixed."
+    ],
+    "pros": [
+      "Guarantees that the products of a family fit together.",
+      "Switching variant means switching factory: the client doesn't notice."
+    ],
+    "cons": [
+      "Adding a new PRODUCT to the family forces you to touch every factory.",
+      "More interfaces and classes to maintain."
+    ]
+  },
+  "mediator": {
+    "demo": {
+      "hint": "The checkbox doesn't know the dog field; it only notifies the mediator. It decides whether to reveal or clear the field and enable the button. Watch the coordination log.",
+      "name": "Name",
+      "namePh": "Your name",
+      "hasDog": "🐕 I have a dog",
+      "dogName": "Dog's name",
+      "dogNamePh": "What's its name?",
+      "save": "Save profile",
+      "disabledHint": "The mediator keeps the button disabled until everything is valid.",
+      "coordination": "Mediator coordination:",
+      "interact": "— interact with the form",
+      "usageTitle": "The controls only notify the mediator"
+    },
+    "intent": "Reduces chaotic dependencies between objects by forcing them to communicate only through a mediator object.",
+    "problem": "In a form, checking a checkbox reveals a field, and the submit button validates all fields. If each control knows the others, they get tied together and you can't reuse any of them separately.",
+    "solution": "The controls stop talking to each other. Each one only notifies the mediator (the dialog) of what happens; the mediator centralizes the rules and decides what to show, clear or enable.",
+    "plain": "Instead of each piece talking to all the others (a tangle of wires), they all talk only to a central coordinator. Each piece only needs to know the boss, not its peers.",
+    "analogy": "An airport control tower. Planes don't talk to each other to avoid colliding: each one talks only to the tower, and the tower coordinates them all. It removes the chaotic direct communication.",
+    "whenToUse": [
+      "Many components coordinate with each other and the dependency tangle grows (forms, dialogs).",
+      "You want to reuse components that are currently tied to their peers.",
+      "You want to centralize in one place the rules of how the pieces interact."
+    ],
+    "pros": [
+      "Components stop knowing each other: more reusable.",
+      "The coordination logic lives in a single place, easy to follow."
+    ],
+    "cons": [
+      "The mediator can grow and become a 'god object' that knows everything."
+    ]
+  }
+}

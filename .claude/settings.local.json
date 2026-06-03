@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -p 'require\\('\\\\''./node_modules/__TRACKED_VAR__/package.json'\\\\''\\).version')",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "Bash(npx ng *)",
+      "Bash(unzip -q design-patterns-en.epub -d .epub_extract)",
+      "Bash(python3 *)",
+      "Bash(npm view *)",
+      "Bash(npm i *)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('public/i18n/es.json'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('public/i18n/en.json'\\)\\); console.log\\('✓ JSON válidos'\\)\")",
+      "Bash(node *)"
+    ]
+  }
+}

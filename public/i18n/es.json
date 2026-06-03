@@ -1,0 +1,534 @@
+{
+  "app": {
+    "brand": "Patrones Frontend",
+    "subtitle": "Angular 22 · standalone · signals"
+  },
+  "lang": {
+    "label": "Idioma"
+  },
+  "nav": {
+    "home": "Inicio",
+    "footerCats": "v0.1 · {{n}} categorías"
+  },
+  "shell": {
+    "plain": "🧠 En cristiano",
+    "problem": "🧩 Problema",
+    "solution": "✅ Solución",
+    "analogy": "🌍 Analogía del mundo real",
+    "whenToUse": "🎯 Cuándo usarlo",
+    "pros": "👍 Ventajas",
+    "cons": "👀 Cuidado con",
+    "demo": "Demo en vivo",
+    "code": "Código"
+  },
+  "categories": {
+    "Creacional": "Creacional",
+    "Estructural": "Estructural",
+    "De comportamiento": "De comportamiento",
+    "Arquitectónico": "Arquitectónico"
+  },
+  "home": {
+    "tag": "Angular 22",
+    "title": "Patrones de diseño en el frontend",
+    "lead": "Catálogo interactivo de los patrones más comunes en desarrollo frontend, implementados con Angular moderno: <strong>standalone components</strong>, <strong>signals</strong>, <strong>zoneless</strong> y la nueva sintaxis de control de flujo. Cada patrón incluye una demo en vivo, el problema que resuelve y su código.",
+    "cta": "Ver demo →"
+  },
+  "requestLog": {
+    "title": "Tráfico de red",
+    "subtitle": "(backend simulado)",
+    "clear": "limpiar",
+    "empty": "Sin peticiones todavía."
+  },
+  "patterns": {
+    "singleton": { "tagline": "Una única instancia compartida en toda la app (servicios providedIn: root)." },
+    "observer": { "tagline": "Productores emiten, múltiples observadores reaccionan (Signals y RxJS)." },
+    "strategy": { "tagline": "Algoritmos intercambiables seleccionables en tiempo de ejecución." },
+    "facade": { "tagline": "Una API simple que oculta varios subsistemas (state facade)." },
+    "container-presentational": { "tagline": "Separa el \"qué datos\" (smart) del \"cómo se ve\" (dumb)." },
+    "adapter": { "tagline": "Traduce una API externa al modelo que tu app espera." },
+    "factory": { "tagline": "Un punto único decide qué objeto concreto crear según el tipo." },
+    "builder": { "tagline": "Construye objetos complejos paso a paso con una API fluida." },
+    "decorator": { "tagline": "Añade responsabilidades envolviendo el objeto, sin herencia." },
+    "composite": { "tagline": "Árboles parte-todo: trata igual a la hoja y al contenedor." },
+    "command": { "tagline": "Acciones como objetos: deshacer/rehacer, encolar, registrar." },
+    "state": { "tagline": "El objeto cambia de comportamiento al cambiar su estado interno." },
+    "chain-of-responsibility": { "tagline": "La petición viaja por una fila de manejadores hasta que uno la atiende." },
+    "proxy": { "tagline": "Un sustituto con la misma cara que controla el acceso (caché, lazy, permisos)." },
+    "abstract-factory": { "tagline": "Crea familias de objetos que combinan entre sí (temas, kits de UI)." },
+    "mediator": { "tagline": "Los componentes se coordinan por un hub central, no entre ellos." }
+  },
+  "singleton": {
+    "demo": {
+      "catalog": "🛍️ Catálogo",
+      "instance": "instancia #",
+      "cart": "Carrito",
+      "empty": "Vacío — añade algo desde el catálogo.",
+      "clear": "Vaciar",
+      "hint": "Fíjate en el <code>instanceId</code>: es idéntico en ambos widgets aunque sean componentes distintos. Es la prueba de que comparten una única instancia.",
+      "usageTitle": "Inyección en dos componentes"
+    },
+    "intent": "Garantiza una única instancia de una clase y un punto de acceso global a ella.",
+    "problem": "Varias partes de la app necesitan compartir el mismo estado (carrito, sesión, config). Si cada una crea su propia copia, los datos se desincronizan.",
+    "solution": "Un servicio con providedIn: 'root'. Angular lo instancia una sola vez en el inyector raíz; todos los que lo inyectan reciben la MISMA instancia.",
+    "plain": "Una sola copia para toda la app. Da igual desde dónde la pidas: siempre te dan la MISMA, así que todo el mundo ve y cambia los mismos datos.",
+    "analogy": "El gobierno de un país. Cambien quienes lo formen, solo existe UN «Gobierno de X»: es el punto único al que todos acuden, no hay copias sueltas.",
+    "whenToUse": [
+      "Necesitas exactamente una instancia compartida: configuración, sesión, carrito, caché.",
+      "Quieres un acceso global pero controlado, no una variable suelta que cualquiera pueda pisar."
+    ],
+    "pros": [
+      "Garantía de una única instancia en toda la app.",
+      "Accesible desde cualquier parte sin ir pasándola por parámetros."
+    ],
+    "cons": [
+      "Es estado global: úsalo con cabeza, puede ocultar dependencias.",
+      "Si no se inyecta, dificulta los tests (en Angular se inyecta, así que es testeable)."
+    ]
+  },
+  "observer": {
+    "demo": {
+      "emit": "📤 Emitir lectura de sensor",
+      "emissions": "Emisiones:",
+      "small1": "computed reacciona al signal",
+      "small2": "estado derivado de la lectura",
+      "small3": "media móvil vía stream",
+      "status": { "noData": "sin datos", "hot": "CALIENTE 🔥", "cold": "FRÍO 🧊", "ok": "OK ✅" },
+      "logEmpty": "log de efectos…",
+      "signalTitle": "Productor + observadores con Signals",
+      "rxTitle": "Observador con RxJS (Subject + toSignal)"
+    },
+    "intent": "Define una dependencia uno-a-muchos: cuando un objeto cambia, todos sus observadores se notifican automáticamente.",
+    "problem": "Una parte de la app produce datos que cambian con el tiempo (temperatura, eventos, estado). Otras partes deben reaccionar sin acoplarse al productor ni preguntar en bucle.",
+    "solution": "El productor expone un stream observable. Los consumidores se suscriben y reaccionan. En Angular: Signals (pull reactivo) y RxJS (push de eventos). Aquí ves ambos.",
+    "plain": "En vez de preguntar «¿ya cambió?» mil veces, te suscribes una vez y te avisan cuando cambia. Como seguir a alguien: la notificación te llega sola.",
+    "analogy": "Suscribirte a una revista. No vas al quiosco cada día a ver si salió el número nuevo: te apuntas una vez y te llega a casa en cuanto se publica.",
+    "whenToUse": [
+      "Un cambio en un sitio debe reflejarse en varios sitios a la vez.",
+      "No sabes de antemano cuántas partes van a reaccionar, ni quieres acoplarlas al productor.",
+      "Quieres reaccionar a eventos en lugar de consultar en bucle."
+    ],
+    "pros": [
+      "Desacopla a quien emite de quien escucha.",
+      "Puedes añadir nuevos observadores sin tocar al emisor."
+    ],
+    "cons": [
+      "El orden en que se notifica a los observadores no está garantizado.",
+      "Si olvidas desuscribirte puedes provocar fugas de memoria (con Signals, Angular lo gestiona por ti)."
+    ]
+  },
+  "strategy": {
+    "intent": "Define una familia de algoritmos, encapsula cada uno y los hace intercambiables en tiempo de ejecución.",
+    "problem": "El cálculo del descuento varía (porcentaje, fijo, por volumen…). Resolverlo con if/else o switch gigantes hace el código rígido y difícil de extender.",
+    "solution": "Cada estrategia implementa la misma interfaz (apply). El componente solo conoce la interfaz: cambiar de algoritmo es asignar otro objeto, sin tocar la lógica de cálculo.",
+    "plain": "Varias formas de hacer lo mismo, y eliges cuál usar en el momento. Como cambiar de herramienta sin cambiar la receta: el objetivo es el mismo, el «cómo» lo intercambias.",
+    "analogy": "Ir al aeropuerto. Puedes coger taxi, bus o bici: distintas «estrategias» para el mismo destino. Eliges según prisa y presupuesto, pero el destino no cambia.",
+    "whenToUse": [
+      "Tienes varias variantes de un algoritmo y quieres cambiar entre ellas en tiempo de ejecución.",
+      "Quieres eliminar un if/else o switch gigante que elige comportamiento.",
+      "Prevés que añadirás más variantes en el futuro."
+    ],
+    "pros": [
+      "Añades algoritmos nuevos sin tocar el código que los usa.",
+      "Cada algoritmo queda aislado en su sitio, fácil de probar por separado."
+    ],
+    "cons": [
+      "Más objetos o clases que mantener.",
+      "El cliente debe conocer las estrategias para poder elegir una."
+    ],
+    "demo": {
+      "subtotal": "Subtotal (€)",
+      "strategyLabel": "Estrategia de descuento",
+      "subtotalRow": "Subtotal",
+      "totalRow": "Total",
+      "saves": "Ahorras",
+      "usageTitle": "Uso: intercambiable en runtime"
+    },
+    "opt": {
+      "none": "Sin descuento",
+      "pct-10": "10% de descuento",
+      "pct-25": "25% de descuento",
+      "fixed-15": "15€ de descuento",
+      "bulk": "Por volumen (escalonado)"
+    }
+  },
+  "facade": {
+    "demo": {
+      "subtotal": "Subtotal",
+      "shipping": "Envío",
+      "free": "Gratis",
+      "vat": "IVA (21%)",
+      "total": "Total",
+      "clear": "Vaciar",
+      "facadeTitle": "checkout-facade.ts (orquesta 3 subsistemas)",
+      "usageTitle": "Componente: solo conoce la fachada"
+    },
+    "intent": "Ofrece una interfaz unificada y sencilla sobre un conjunto de subsistemas complejos.",
+    "problem": "Un checkout depende de precios, envío e impuestos. Si cada componente coordina los tres servicios, la lógica se duplica y la UI se acopla a detalles internos.",
+    "solution": "Un CheckoutFacade orquesta PricingService + ShippingService + TaxService y expone una API mínima (addItem, total…). La UI solo habla con la fachada.",
+    "plain": "Un botón sencillo que por dentro mueve un montón de piezas complicadas. Tú pides «haz X» y no te enteras del lío que hay detrás.",
+    "analogy": "Llamar a una tienda para hacer un pedido. El operador es tu fachada: con una simple conversación mueve almacén, cobro y envío, sin que tú hables con cada departamento por separado.",
+    "whenToUse": [
+      "Quieres una puerta de entrada simple a un subsistema complejo o a una librería con mil opciones.",
+      "Quieres desacoplar tu código de los detalles internos de terceros.",
+      "Solo necesitas un trocito de toda la funcionalidad disponible."
+    ],
+    "pros": [
+      "El código que la usa queda mucho más simple y legible.",
+      "Aísla los cambios del subsistema en un único sitio."
+    ],
+    "cons": [
+      "Si no la cuidas, la fachada puede acabar siendo un «objeto-dios» que sabe demasiado."
+    ]
+  },
+  "container-presentational": {
+    "demo": {
+      "reload": "Recargar (smart)",
+      "favorites": "Favoritos:",
+      "caption": "El smart hace la petición real al backend (mira el tráfico); el dumb solo recibe la lista ya lista.",
+      "dumbTitle": "Presentational (dumb): solo input/output",
+      "smartTitle": "Container (smart): estado + lógica",
+      "loadingUsers": "Cargando usuarios…",
+      "noUsers": "No hay usuarios."
+    },
+    "intent": "Divide los componentes en 'smart' (saben de dónde vienen los datos) y 'dumb' (solo los muestran).",
+    "problem": "Mezclar fetch de datos, estado y render en un único componente lo hace difícil de reutilizar y de testear, y acopla la vista a la fuente de datos.",
+    "solution": "El container gestiona estado/lógica y pasa datos por input(). El presentacional solo pinta y emite eventos por output(). El dumb es reutilizable y testeable sin mocks.",
+    "plain": "Divides un componente en dos: uno que sabe «de dónde salen los datos» y otro que solo sabe «cómo pintarlos bonito». El bonito no toca nada de lógica.",
+    "analogy": "El chef y el camarero. El chef (container) prepara el plato con los ingredientes; el camarero (presentational) solo lo presenta y recoge lo que pide el cliente, sin cocinar nada.",
+    "whenToUse": [
+      "Quieres reutilizar la misma parte visual con distintos orígenes de datos.",
+      "Quieres componentes «tontos» fáciles de testear y de ver en aislamiento (p. ej. Storybook).",
+      "Quieres separar claramente lógica de presentación."
+    ],
+    "pros": [
+      "Los presentacionales son reutilizables y predecibles: entran inputs, salen eventos.",
+      "Separar lógica y UI hace todo más fácil de mantener y de probar."
+    ],
+    "cons": [
+      "Más archivos e indirección para casos pequeños.",
+      "Puede ser excesivo si el componente es trivial."
+    ]
+  },
+  "adapter": {
+    "demo": {
+      "provider": "Proveedor externo:",
+      "legacy": "API Legacy (°F)",
+      "modern": "API Moderna (°C)",
+      "loadingBackend": "pidiendo al backend…",
+      "raw": "Respuesta cruda (incompatible)",
+      "internal": "Modelo interno (Weather)",
+      "loading": "cargando…",
+      "hint": "Cambia de proveedor: la <em>respuesta cruda</em> que llega del backend cambia de forma, pero el <em>modelo interno</em> que ve la UI es idéntico.",
+      "usageTitle": "La UI consume siempre Weather"
+    },
+    "intent": "Convierte la interfaz de una clase/servicio en otra que el cliente espera, permitiendo que colaboren clases incompatibles.",
+    "problem": "Integras varios proveedores de datos (APIs de terceros) con formatos distintos: snake_case, Fahrenheit, claves diferentes. Adaptar la UI a cada uno la vuelve frágil.",
+    "solution": "Un adapter por proveedor traduce su respuesta cruda al modelo interno (Weather). La UI consume siempre la misma forma, ajena a las diferencias externas.",
+    "plain": "Un traductor entre dos cosas que no se entienden. Pones una pieza en medio que convierte de un formato al otro, y cada lado sigue hablando su idioma.",
+    "analogy": "El adaptador de enchufe al viajar. Tu clavija de un país no entra en el enchufe de otro; el adaptador tiene la forma de uno por un lado y la del otro por el otro, y todo funciona.",
+    "whenToUse": [
+      "Quieres usar una clase o API existente pero su interfaz no encaja con la tuya.",
+      "Integras datos externos en otro formato (otra API, otro proveedor) en el modelo que tu app espera.",
+      "No puedes (o no quieres) modificar el código original."
+    ],
+    "pros": [
+      "Reutilizas código existente aunque no encaje de fábrica.",
+      "Toda la conversión vive en un solo sitio, separada del resto de la lógica."
+    ],
+    "cons": [
+      "Añade una capa extra de indirección.",
+      "Demasiados adaptadores distintos pueden complicar el seguimiento del flujo."
+    ]
+  },
+  "factory": {
+    "demo": {
+      "hint": "Pulsa para fabricar notificaciones. La vista no sabe construir ninguna: solo llama a <code>createNotification(tipo, msg)</code>.",
+      "empty": "Sin notificaciones — fabrica alguna ☝️",
+      "usageTitle": "Uso: el cliente no conoce las clases concretas",
+      "title": { "success": "Éxito", "error": "Error", "warning": "Aviso", "info": "Información" },
+      "msg": { "success": "¡Pago completado!", "error": "Tarjeta rechazada", "warning": "Stock bajo", "info": "Versión 22 disponible" }
+    },
+    "intent": "Define una interfaz para crear objetos, pero delega en un punto único la decisión de qué clase concreta instanciar.",
+    "problem": "Por toda la app aparecen 'new SuccessNotification()', 'new ErrorNotification()'… Cada sitio conoce las clases concretas y, si cambian o aparece un tipo nuevo, hay que tocar mil lugares.",
+    "solution": "Una función fábrica recibe el tipo y devuelve el producto ya configurado. Los componentes piden 'una notificación de tipo X' sin acoplarse a la construcción concreta.",
+    "plain": "Pides «dame uno de tipo X» y una función decide qué construir exactamente. Tú nunca haces «new» de nada concreto: solo dices qué quieres.",
+    "analogy": "Pedir en la barra de una pizzería. Dices «una margarita» y la cocina decide qué masa, horno y cocinero usar. Tú no entras a montarla pieza a pieza.",
+    "whenToUse": [
+      "Decides en tiempo de ejecución qué objeto concreto crear según un tipo o parámetro.",
+      "Quieres centralizar la creación para no repartir «new Cosa()» por todo el código.",
+      "Prevés que aparecerán tipos nuevos y no quieres tocar a quien los usa."
+    ],
+    "pros": [
+      "El cliente no se acopla a las clases concretas, solo al tipo que pide.",
+      "Añadir un tipo nuevo es una entrada más en la fábrica, nada más cambia."
+    ],
+    "cons": [
+      "Si hay muchísimos tipos, la fábrica puede crecer en ramas o subclases."
+    ]
+  },
+  "builder": {
+    "demo": {
+      "size": "Tamaño",
+      "crustLabel": "Masa",
+      "crust": { "fina": "fina", "gruesa": "gruesa", "rellena": "rellena" },
+      "pizza": "Pizza",
+      "noExtras": "sin extras",
+      "chainTitle": "Tu selección, como cadena fluida"
+    },
+    "intent": "Separa la construcción de un objeto complejo de su representación, permitiendo crearlo paso a paso con una API fluida.",
+    "problem": "Un objeto con muchas opciones (tamaño, masa, N ingredientes, extras…) desemboca en constructores telescópicos de diez parámetros o en objetos a medio inicializar.",
+    "solution": "Un builder ofrece métodos encadenables (size, crust, addTopping) que acumulan la configuración; build() ensambla y devuelve el producto final, ya validado y calculado.",
+    "plain": "Montas algo complejo paso a paso, eligiendo solo lo que quieres, y al final dices «constrúyelo». Adiós a los constructores con quince parámetros donde no recuerdas cuál es cuál.",
+    "analogy": "Pedir un bocadillo a tu gusto. Eliges el pan, luego añades ingredientes uno a uno, salsas… y al final «para llevar». Vas sumando pasos y el resultado se arma con TUS elecciones.",
+    "whenToUse": [
+      "Un objeto tiene muchas opciones y la mayoría son opcionales.",
+      "Quieres evitar el «constructor telescópico» de mil parámetros en un orden imposible de recordar.",
+      "El mismo proceso de construcción debe poder producir variantes distintas."
+    ],
+    "pros": [
+      "Construcción legible, paso a paso y autoexplicativa.",
+      "Reutilizas el mismo proceso para configuraciones diferentes."
+    ],
+    "cons": [
+      "Para objetos simples, escribir la clase builder es más código del que merece la pena."
+    ]
+  },
+  "decorator": {
+    "demo": {
+      "hint": "Parte de un <code>Espresso</code> y apila extras. Cada uno ENVUELVE al anterior conservando la interfaz <code>Beverage</code>.",
+      "addon": { "milk": "🥛 Leche", "caramel": "🍯 Caramelo", "cream": "🍦 Nata", "shot": "☕ Extra shot" },
+      "wrapTitle": "Apilar decoradores = envolver"
+    },
+    "intent": "Añade responsabilidades a un objeto de forma dinámica envolviéndolo, como alternativa flexible a la herencia.",
+    "problem": "Cubrir cada combinación de extras (café+leche, café+leche+nata, café+caramelo…) con subclases provoca una explosión combinatoria inmantenible.",
+    "solution": "Cada extra es un decorador que envuelve a la bebida y comparte su interfaz: delega en el interior y suma su coste/descripción. Se apilan en runtime en cualquier orden y cantidad.",
+    "plain": "Envuelves algo para añadirle extras, como ponerte capas de ropa. Cada capa suma sin cambiar la de debajo, y puedes combinarlas o quitarlas a tu gusto.",
+    "analogy": "Vestirse por capas. Camiseta, encima un jersey si hace frío, encima un chubasquero si llueve. Cada prenda añade algo y te las pones o quitas según haga falta, sin cambiar las de debajo.",
+    "whenToUse": [
+      "Quieres añadir responsabilidades a objetos concretos sin crear una subclase por cada combinación.",
+      "Necesitas apilar o quitar funcionalidades en tiempo de ejecución.",
+      "La herencia se te queda corta porque las combinaciones se disparan."
+    ],
+    "pros": [
+      "Combinas comportamientos sin explosión de subclases.",
+      "Añades o quitas «capas» en runtime, en cualquier cantidad."
+    ],
+    "cons": [
+      "Muchas capas pequeñas pueden costar de seguir al depurar.",
+      "A veces el orden en que envuelves importa."
+    ]
+  },
+  "composite": {
+    "demo": {
+      "hint": "Mismo método <code>size()</code> en archivos y carpetas. La raíz mide <strong>{{size}}</strong> sumando recursivamente. Pulsa una carpeta para plegarla.",
+      "usageTitle": "Recorrido uniforme: sin 'if archivo / if carpeta'"
+    },
+    "intent": "Compone objetos en estructuras de árbol para representar jerarquías parte-todo y trata igual a un objeto individual que a una composición.",
+    "problem": "Un sistema de archivos, un menú o comentarios anidados mezclan hojas y contenedores. Si el código distingue '¿es archivo o carpeta?' en cada recorrido, se llena de condicionales frágiles.",
+    "solution": "Hojas (FileLeaf) y composites (Folder) implementan la misma interfaz FsNode. Llamar a size() funciona en ambos: la carpeta simplemente delega y suma. El cliente recorre el árbol sin preguntar el tipo.",
+    "plain": "Tratas igual a una cosa suelta y a un grupo de cosas. Le pides el «tamaño» a una carpeta igual que a un archivo, y la carpeta ya se encarga de sumar lo que tiene dentro, por muchos niveles que haya.",
+    "analogy": "La jerarquía de un ejército. Una orden se da arriba y baja sola: ejército → divisiones → brigadas → pelotones → soldados. Cada nivel la pasa al de abajo de la misma forma, sin tratar distinto a un general que a un soldado.",
+    "whenToUse": [
+      "Tus datos forman un árbol: carpetas, menús, comentarios anidados, un organigrama.",
+      "Quieres aplicar una operación a todo el árbol sin distinguir hoja de rama.",
+      "Quieres añadir tipos de nodo nuevos sin reescribir el recorrido."
+    ],
+    "pros": [
+      "Trabajas con estructuras complejas como si fueran objetos simples.",
+      "Añades nuevos tipos de nodo sin romper el código que recorre el árbol."
+    ],
+    "cons": [
+      "Si los tipos de nodo son muy distintos, forzar una interfaz común puede quedar artificial."
+    ]
+  },
+  "command": {
+    "demo": {
+      "value": "valor",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "history": "historial:",
+      "empty": "vacío",
+      "invokerTitle": "Invocador con pilas undo/redo"
+    },
+    "intent": "Encapsula una petición como un objeto, permitiendo parametrizar, encolar, registrar y deshacer operaciones.",
+    "problem": "Quieres deshacer/rehacer, registrar acciones o encolarlas, pero la lógica está incrustada en manejadores de clic. No hay forma de revertir 'lo último' ni de tratar las acciones como datos.",
+    "solution": "Cada acción es un objeto Command con execute() y undo(). El invocador apila lo ejecutado: deshacer es sacar de la pila y aplicar undo(); rehacer es volver a execute(). El invocador no conoce los detalles de cada comando.",
+    "plain": "Conviertes cada acción en un objeto que sabe «hazlo» y «deshazlo». Al ir guardándolos en una pila, tienes deshacer y rehacer casi gratis.",
+    "analogy": "La comanda de un restaurante. El camarero apunta tu pedido en un papel (el comando) y lo lleva a cocina. Ese papel se puede encolar, repetir o anular, y quien cocina no necesita hablar contigo para nada.",
+    "whenToUse": [
+      "Necesitas deshacer/rehacer, encolar acciones o registrar un historial.",
+      "Quieres disparar la misma acción desde varios sitios (botón, menú, atajo de teclado).",
+      "Quieres separar el «qué se pide» del «cómo y cuándo se ejecuta»."
+    ],
+    "pros": [
+      "Deshacer/rehacer, colas e historial casi gratis.",
+      "Desacopla quien dispara la acción de quien realmente la ejecuta."
+    ],
+    "cons": [
+      "Un objeto (o función) más por cada acción.",
+      "El undo debe ser el inverso EXACTO del execute, o el historial se corrompe."
+    ]
+  },
+  "state": {
+    "demo": {
+      "label": {
+        "carrito": "En el carrito", "pagado": "Pagado", "preparando": "Preparando",
+        "enviado": "Enviado", "entregado": "Entregado", "cancelado": "Cancelado"
+      },
+      "desc": {
+        "carrito": "El pedido se está montando. Puede pagarse o vaciarse.",
+        "pagado": "El pago se confirmó. Aún puede reembolsarse.",
+        "preparando": "El almacén está empaquetando el pedido.",
+        "enviado": "En camino. Solo queda esperar la entrega.",
+        "entregado": "Estado final: el cliente recibió el pedido.",
+        "cancelado": "Estado final: el pedido se anuló."
+      },
+      "action": {
+        "pay": "Pagar", "empty": "Vaciar", "prepare": "Preparar",
+        "refund": "Reembolsar", "ship": "Enviar", "deliver": "Marcar entregado"
+      },
+      "finalState": "Estado final.",
+      "reset": "Reiniciar",
+      "usageTitle": "La vista no tiene if: lee el estado actual"
+    },
+    "intent": "Permite a un objeto cambiar su comportamiento cuando cambia su estado interno, como si cambiara de clase.",
+    "problem": "La lógica de un pedido se llena de 'if (estado === ...)': qué botones mostrar, qué transiciones permitir. Cada nuevo estado obliga a tocar todos esos condicionales dispersos.",
+    "solution": "Cada estado se describe a sí mismo: su aspecto y sus transiciones válidas. La vista solo lee el estado actual y ofrece sus acciones. Añadir un estado es una entrada más en la tabla, sin tocar el resto.",
+    "plain": "El objeto se comporta distinto según en qué «modo» esté, y cada modo sabe a qué otros puede pasar. Así te quitas de encima los if gigantes repartidos por todo el código.",
+    "analogy": "Un semáforo (o tu móvil). Cuando está «bloqueado», los botones hacen una cosa; cuando está «desbloqueado», otra distinta. El mismo botón cambia de efecto según el estado en el que esté.",
+    "whenToUse": [
+      "Un objeto tiene estados con reglas claras de transición: pedido, documento, reproductor.",
+      "Tienes if/switch sobre el estado repetidos en muchos métodos.",
+      "Quieres que añadir un estado nuevo no obligue a tocar todos esos condicionales."
+    ],
+    "pros": [
+      "Cada estado vive en su sitio: fácil de leer y de extender.",
+      "Añadir un estado no obliga a tocar el comportamiento de los demás."
+    ],
+    "cons": [
+      "Para solo 2-3 estados muy simples puede ser pasarse de ingeniería.",
+      "Más objetos o tablas de estado que mantener."
+    ]
+  },
+  "chain-of-responsibility": {
+    "demo": {
+      "hint": "Configura la petición y pulsa <strong>Enviar</strong>. Verás por qué eslabones pasa y cuál la corta. El orden es Auth → Validación → Rate limit → Caché → Sistema.",
+      "toggle": { "authenticated": "🔐 Autenticado", "validData": "🧪 Datos válidos", "rate": "🚦 Bajo el límite", "cached": "⚡ Hay caché" },
+      "send": "📨 Enviar petición",
+      "passes": "pasa →",
+      "stops": "corta:",
+      "usageTitle": "Montar la cadena y enviar"
+    },
+    "intent": "Pasa una petición a lo largo de una cadena de manejadores; cada uno decide si la procesa o la pasa al siguiente.",
+    "problem": "Una petición debe superar varios chequeos en orden (autenticación, validación, rate limit, caché…). Metidos en un solo método se convierten en if anidados imposibles de reordenar o reutilizar por separado.",
+    "solution": "Cada chequeo es un handler independiente con una referencia al siguiente. Procesa y corta, o deja pasar. Montas la cadena enlazándolos: añadir, quitar o reordenar pasos no toca a los demás.",
+    "plain": "Pasas una petición por una fila de revisores. Cada uno decide: «esto lo resuelvo yo» o «que lo mire el siguiente». La petición avanza hasta que alguien la atiende… o se acaba la fila.",
+    "analogy": "El soporte técnico por niveles. Llamas y primero te atiende un bot; si no sabe, pasa a un agente humano; si tampoco, a un ingeniero. Tu problema sube por la cadena hasta que alguien puede resolverlo.",
+    "whenToUse": [
+      "Una petición debe pasar varios pasos en un orden concreto y cualquiera puede cortar.",
+      "Quieres poder añadir, quitar o reordenar pasos sin tocar el resto (middlewares, validaciones, interceptores).",
+      "No sabes de antemano qué handler acabará atendiendo la petición."
+    ],
+    "pros": [
+      "Desacopla a quien emite la petición de quien acaba atendiéndola.",
+      "Cada paso es una pieza pequeña, testeable y reutilizable.",
+      "Reordenar o insertar pasos es cambiar enlaces, no reescribir ifs."
+    ],
+    "cons": [
+      "Una petición podría llegar al final sin que nadie la atienda (hay que preverlo).",
+      "Seguir el flujo saltando de eslabón en eslabón cuesta más de depurar."
+    ]
+  },
+  "proxy": {
+    "demo": {
+      "hint": "Pide un usuario. La 1ª vez golpea el backend (mira el tráfico de red abajo); repetirlo sale al instante de caché y <strong>no aparece</strong> nueva petición. El cliente siempre llama a la misma <code>fetchUser(id)</code>.",
+      "user": "Usuario",
+      "cached": "en caché",
+      "clearCache": "Vaciar caché",
+      "realTrips": "Viajes reales a la red:",
+      "loadingNet": "cargando de red…",
+      "cache": "⚡ caché",
+      "network": "🌐 red",
+      "usageTitle": "El cliente no nota el proxy"
+    },
+    "intent": "Proporciona un sustituto o representante de otro objeto para controlar el acceso a él, haciendo algo antes o después de delegar.",
+    "problem": "Tienes un servicio caro (peticiones lentas a red). Llamarlo siempre desperdicia tiempo, pero meter la caché o la carga perezosa dentro de cada cliente duplica código, y a veces ni puedes tocar la clase original.",
+    "solution": "Creas un proxy con la MISMA interfaz que el servicio. El cliente le habla a él sin notar el cambio; el proxy cachea, retrasa o vigila el acceso y, cuando hace falta, delega en el objeto real.",
+    "plain": "Pones un intermediario delante del objeto caro. Tiene la misma cara, así que nadie nota el cambio, pero por dentro te ahorra trabajo: guarda resultados, retrasa cargas o controla quién entra.",
+    "analogy": "La tarjeta de crédito es un proxy de tu cuenta del banco, que a su vez es un proxy de tu dinero en efectivo. Las tres sirven para pagar (misma interfaz), pero la tarjeta te evita cargar billetes encima.",
+    "whenToUse": [
+      "Carga perezosa: crear un objeto pesado solo cuando de verdad se usa (imágenes, datos).",
+      "Caché: guardar resultados para no repetir trabajo caro (peticiones a red).",
+      "Control de acceso, logging o métricas alrededor de un servicio que no quieres modificar."
+    ],
+    "pros": [
+      "Añades comportamiento (caché, permisos…) sin tocar el servicio ni al cliente.",
+      "El cliente no nota la diferencia: misma interfaz."
+    ],
+    "cons": [
+      "Una capa más de indirección.",
+      "La respuesta puede tardar distinto según pase o no por el real (caché vs red)."
+    ]
+  },
+  "abstract-factory": {
+    "demo": {
+      "hint": "Cambia de tema. Los tres elementos se re-crean desde la MISMA fábrica, así que siempre combinan. El código que los pinta no cambia.",
+      "theme": { "light": "☀️ Claro", "dark": "🌙 Oscuro", "neon": "💜 Neón" },
+      "cardTitle": "Tarjeta de ejemplo",
+      "badge": "NUEVO",
+      "body": "Botón, tarjeta y etiqueta vienen del tema <strong>{{name}}</strong> y combinan entre sí.",
+      "mainAction": "Acción principal",
+      "usageTitle": "El cliente pide a UNA fábrica y todo combina"
+    },
+    "intent": "Permite crear familias de objetos relacionados (que deben combinar entre sí) sin acoplarte a sus clases concretas.",
+    "problem": "Tienes una familia de productos (botón, tarjeta, etiqueta) con varias variantes (claro, oscuro, neón). Si los creas sueltos, acabas mezclando un botón oscuro con una tarjeta clara: piezas que no combinan.",
+    "solution": "Una fábrica abstracta declara un método por producto (createButton, createCard…). Cada fábrica concreta produce un juego completo y coherente. El cliente pide piezas a UNA fábrica y todo combina solo.",
+    "plain": "En vez de fabricar cada pieza por separado (y arriesgarte a que no peguen), eliges una fábrica de un «juego» y ella te da todas las piezas a juego. Cambias de fábrica y cambia el conjunto entero.",
+    "analogy": "Comprar muebles de una misma colección. Eliges «estilo nórdico» y la silla, la mesa y el sofá ya combinan entre sí. No mezclas una silla victoriana con un sofá moderno: vienen del mismo catálogo.",
+    "whenToUse": [
+      "Necesitas crear grupos de objetos que deben usarse juntos y combinar (sistemas de temas, kits de UI).",
+      "Quieres poder cambiar toda la familia de una vez sin tocar el código cliente.",
+      "Quieres garantizar que no se mezclan piezas de variantes distintas."
+    ],
+    "pros": [
+      "Garantiza que los productos de una familia encajan entre sí.",
+      "Cambiar de variante es cambiar de fábrica: el cliente no se entera."
+    ],
+    "cons": [
+      "Añadir un PRODUCTO nuevo a la familia obliga a tocar todas las fábricas.",
+      "Más interfaces y clases que mantener."
+    ]
+  },
+  "mediator": {
+    "demo": {
+      "hint": "El checkbox no conoce al campo del perro; solo avisa al mediador. Éste decide revelar o limpiar el campo y habilitar el botón. Mira el log de coordinación.",
+      "name": "Nombre",
+      "namePh": "Tu nombre",
+      "hasDog": "🐕 Tengo perro",
+      "dogName": "Nombre del perro",
+      "dogNamePh": "¿Cómo se llama?",
+      "save": "Guardar perfil",
+      "disabledHint": "El mediador mantiene el botón desactivado hasta que todo es válido.",
+      "coordination": "Coordinación del mediador:",
+      "interact": "— interactúa con el formulario",
+      "usageTitle": "Los controles solo notifican al mediador"
+    },
+    "intent": "Reduce las dependencias caóticas entre objetos obligándolos a comunicarse solo a través de un objeto mediador.",
+    "problem": "En un formulario, marcar un checkbox revela un campo, y el botón de enviar valida todos los campos. Si cada control conoce a los demás, quedan atados entre sí y no puedes reutilizar ninguno por separado.",
+    "solution": "Los controles dejan de hablarse entre ellos. Cada uno solo avisa al mediador (el diálogo) de lo que pasa; el mediador centraliza las reglas y decide qué mostrar, limpiar o habilitar.",
+    "plain": "En vez de que cada pieza hable con todas las demás (un lío de cables), todas hablan solo con un coordinador central. Cada pieza solo tiene que conocer al jefe, no a sus compañeras.",
+    "analogy": "La torre de control de un aeropuerto. Los aviones no se hablan entre sí para no chocar: cada uno habla solo con la torre, y la torre coordina a todos. Quita la comunicación directa caótica.",
+    "whenToUse": [
+      "Muchos componentes se coordinan entre sí y el lío de dependencias crece (formularios, diálogos).",
+      "Quieres reutilizar componentes que ahora están atados a sus compañeros.",
+      "Quieres centralizar en un sitio las reglas de cómo interactúan las piezas."
+    ],
+    "pros": [
+      "Los componentes dejan de conocerse entre sí: más reutilizables.",
+      "La lógica de coordinación vive en un único sitio, fácil de seguir."
+    ],
+    "cons": [
+      "El mediador puede crecer y convertirse en un «objeto-dios» que lo sabe todo."
+    ]
+  }
+}
