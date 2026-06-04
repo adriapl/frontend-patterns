@@ -18,6 +18,10 @@
     "whenToUse": "🎯 When to use it",
     "pros": "👍 Pros",
     "cons": "👀 Watch out for",
+    "structure": "🏗️ Structure",
+    "implementation": "🛠️ How to implement it",
+    "avoid": "🚫 When not to use it",
+    "relations": "🔁 Relation to other patterns",
     "demo": "Live demo",
     "code": "Code"
   },
@@ -40,21 +44,33 @@
     "empty": "No requests yet."
   },
   "patterns": {
-    "singleton": { "tagline": "A single shared instance across the whole app (providedIn: root services)." },
+    "singleton": { "tagline": "A single shared instance in Angular's root injector." },
     "observer": { "tagline": "Producers emit, many observers react (Signals and RxJS)." },
     "strategy": { "tagline": "Interchangeable algorithms selectable at runtime." },
     "facade": { "tagline": "A simple API hiding several subsystems (state facade)." },
-    "container-presentational": { "tagline": "Separates the \"what data\" (smart) from the \"how it looks\" (dumb)." },
+    "container-presentational": {
+      "tagline": "Separates the \"what data\" (smart) from the \"how it looks\" (dumb)."
+    },
     "adapter": { "tagline": "Translates an external API into the model your app expects." },
-    "factory": { "tagline": "A single place decides which concrete object to create by type." },
+    "factory": {
+      "tagline": "A base creator delegates which concrete product to create to subclasses."
+    },
     "builder": { "tagline": "Builds complex objects step by step with a fluent API." },
-    "decorator": { "tagline": "Adds responsibilities by wrapping the object, without inheritance." },
+    "decorator": {
+      "tagline": "Adds responsibilities by wrapping the object, without inheritance."
+    },
     "composite": { "tagline": "Part-whole trees: treats the leaf and the container alike." },
     "command": { "tagline": "Actions as objects: undo/redo, queue, log." },
-    "state": { "tagline": "The object changes behavior when its internal state changes." },
-    "chain-of-responsibility": { "tagline": "The request travels down a line of handlers until one handles it." },
-    "proxy": { "tagline": "A stand-in with the same face that controls access (cache, lazy, permissions)." },
-    "abstract-factory": { "tagline": "Creates families of objects that match each other (themes, UI kits)." },
+    "state": { "tagline": "The context delegates behavior to the active state object." },
+    "chain-of-responsibility": {
+      "tagline": "The request travels down a line of handlers until one handles it."
+    },
+    "proxy": {
+      "tagline": "A stand-in with the same face that controls access (cache, lazy, permissions)."
+    },
+    "abstract-factory": {
+      "tagline": "Creates families of objects that match each other (themes, UI kits)."
+    },
     "mediator": { "tagline": "Components coordinate through a central hub, not with each other." }
   },
   "singleton": {
@@ -69,20 +85,38 @@
     },
     "intent": "Ensures a class has a single instance and a global access point to it.",
     "problem": "Several parts of the app need to share the same state (cart, session, config). If each one creates its own copy, the data goes out of sync.",
-    "solution": "A service with providedIn: 'root'. Angular instantiates it once in the root injector; everyone who injects it receives the SAME instance.",
-    "plain": "A single copy for the whole app. No matter where you ask for it, you always get the SAME one, so everybody sees and changes the same data.",
+    "solution": "A service with providedIn: 'root'. Angular instantiates it once per root injector; every component in that injector tree receives the SAME instance.",
+    "plain": "A single copy for the app's main injector tree. No matter which component asks for it inside that injector, everybody sees and changes the same data.",
     "analogy": "A country's government. Whoever forms it, there is only ONE 'Government of X': a single point everyone refers to, with no loose copies.",
     "whenToUse": [
-      "You need exactly one shared instance: configuration, session, cart, cache.",
+      "You need exactly one shared instance inside the application: configuration, session, cart, cache.",
       "You want global but controlled access, not a loose variable anyone can overwrite."
     ],
     "pros": [
-      "Guarantees a single instance across the whole app.",
+      "Guarantees a single instance inside the root injector.",
       "Reachable from anywhere without passing it around as a parameter."
     ],
     "cons": [
       "It's global state: use it wisely, it can hide dependencies.",
-      "If not injected, it makes testing harder (in Angular it's injected, so it stays testable)."
+      "You can still get more instances if you create other root injectors or register the service in local providers."
+    ],
+    "structure": [
+      "Angular service registered in the root injector.",
+      "Consumers depend on the injected abstraction, not on global variables.",
+      "Internal state is encapsulated behind methods and read-only signals."
+    ],
+    "implementation": [
+      "Mark the service with providedIn: 'root'.",
+      "Keep state private and expose controlled signals, methods or streams.",
+      "Inject the service wherever it is needed, avoiding manual new instances."
+    ],
+    "avoid": [
+      "Do not use it for temporary state that belongs to one small screen.",
+      "Do not put unrelated responsibilities in the same service just because it is global."
+    ],
+    "relations": [
+      "In Angular, this is implemented through Dependency Injection.",
+      "It often combines with Facade when you want to hide several stores or services behind a simple API."
     ]
   },
   "observer": {
@@ -242,28 +276,61 @@
   },
   "factory": {
     "demo": {
-      "hint": "Click to manufacture notifications. The view doesn't know how to build any: it just calls <code>createNotification(type, msg)</code>.",
+      "hint": "Click to create notifications. The view does not instantiate concrete products: the app edge chooses a creator and the creator delegates construction to its Factory Method.",
       "empty": "No notifications — make one ☝️",
-      "usageTitle": "Usage: the client doesn't know the concrete classes",
-      "title": { "success": "Success", "error": "Error", "warning": "Warning", "info": "Information" },
-      "msg": { "success": "Payment completed!", "error": "Card declined", "warning": "Low stock", "info": "Version 22 available" }
+      "usageTitle": "Usage: base creator + concrete creators",
+      "title": {
+        "success": "Success",
+        "error": "Error",
+        "warning": "Warning",
+        "info": "Information"
+      },
+      "msg": {
+        "success": "Payment completed!",
+        "error": "Card declined",
+        "warning": "Low stock",
+        "info": "Version 22 available"
+      }
     },
-    "intent": "Defines an interface for creating objects, but delegates to a single place the decision of which concrete class to instantiate.",
-    "problem": "All over the app you see 'new SuccessNotification()', 'new ErrorNotification()'… Every spot knows the concrete classes, and if they change or a new type appears, you must touch a thousand places.",
-    "solution": "A factory function takes the type and returns the already-configured product. Components ask for 'a notification of type X' without coupling to the concrete construction.",
-    "plain": "You ask 'give me one of type X' and a function decides exactly what to build. You never do 'new' of anything concrete: you just say what you want.",
+    "intent": "Provides a creation method in a base creator, letting subclasses alter the concrete product type being created.",
+    "problem": "Common logic that uses notifications becomes coupled to 'new SuccessNotification()', 'new ErrorNotification()'… Adding a new product forces changes in code that should not know how construction works.",
+    "solution": "A NotificationCreator contains the common operation and calls createNotification(). Each concrete creator overrides that method and returns its product. The client works with the base creator.",
+    "plain": "The common code says 'I need a notification', but it does not decide which one. Each concrete creator answers that request by making its own type, without changing the logic that uses it.",
     "analogy": "Ordering at a pizzeria counter. You say 'a margherita' and the kitchen decides which dough, oven and cook to use. You don't go in to assemble it piece by piece.",
     "whenToUse": [
-      "You decide at runtime which concrete object to create based on a type or parameter.",
-      "You want to centralize creation so you don't scatter 'new Thing()' all over the code.",
-      "You expect new types to appear and don't want to touch whoever uses them."
+      "You do not know beforehand which concrete product types the client logic should work with.",
+      "You have a creator hierarchy and want each variant to create its own product.",
+      "You want adding a product type to leave the base creator's common logic untouched."
     ],
     "pros": [
-      "The client doesn't couple to concrete classes, only to the type it asks for.",
-      "Adding a new type is one more entry in the factory, nothing else changes."
+      "Avoids tight coupling between the creator and concrete products.",
+      "Moves creation to a clear extension point.",
+      "Fits Open/Closed well when a creator hierarchy already exists."
     ],
     "cons": [
-      "If there are tons of types, the factory can grow into branches or subclasses."
+      "Can add many classes if all you need is simple selection by type.",
+      "If there is no common creator logic, a simple factory may be enough."
+    ],
+    "structure": [
+      "Product: common interface for all notifications.",
+      "ConcreteProduct: SuccessNotification, ErrorNotification, etc.",
+      "Creator: declares the Factory Method and contains common logic that uses the product.",
+      "ConcreteCreator: overrides the Factory Method to return a concrete product."
+    ],
+    "implementation": [
+      "Define a common interface for products.",
+      "Create a base creator with a common operation that calls the factory method.",
+      "Move concrete construction into derived creators.",
+      "Make the client use the base creator or an abstraction, not concrete products."
+    ],
+    "avoid": [
+      "Do not use it just to hide a tiny switch if there is no hierarchy or shared creator logic.",
+      "Do not confuse a createX(type) function with classic Factory Method; that is closer to a simple factory."
+    ],
+    "relations": [
+      "It often evolves into Abstract Factory when you need families of related products.",
+      "It is often a specialization of Template Method: one algorithm step is delegated to the factory method.",
+      "Prototype can replace it when you prefer cloning configured products over creating creator subclasses."
     ]
   },
   "builder": {
@@ -289,14 +356,17 @@
       "Readable, step-by-step, self-explanatory construction.",
       "You reuse the same process for different configurations."
     ],
-    "cons": [
-      "For simple objects, writing the builder class is more code than it's worth."
-    ]
+    "cons": ["For simple objects, writing the builder class is more code than it's worth."]
   },
   "decorator": {
     "demo": {
       "hint": "Start from an <code>Espresso</code> and stack extras. Each one WRAPS the previous one, keeping the <code>Beverage</code> interface.",
-      "addon": { "milk": "🥛 Milk", "caramel": "🍯 Caramel", "cream": "🍦 Cream", "shot": "☕ Extra shot" },
+      "addon": {
+        "milk": "🥛 Milk",
+        "caramel": "🍯 Caramel",
+        "cream": "🍦 Cream",
+        "shot": "☕ Extra shot"
+      },
       "wrapTitle": "Stacking decorators = wrapping"
     },
     "intent": "Adds responsibilities to an object dynamically by wrapping it, as a flexible alternative to inheritance.",
@@ -372,8 +442,12 @@
   "state": {
     "demo": {
       "label": {
-        "carrito": "In the cart", "pagado": "Paid", "preparando": "Preparing",
-        "enviado": "Shipped", "entregado": "Delivered", "cancelado": "Cancelled"
+        "carrito": "In the cart",
+        "pagado": "Paid",
+        "preparando": "Preparing",
+        "enviado": "Shipped",
+        "entregado": "Delivered",
+        "cancelado": "Cancelled"
       },
       "desc": {
         "carrito": "The order is being assembled. It can be paid or emptied.",
@@ -384,8 +458,12 @@
         "cancelado": "Final state: the order was cancelled."
       },
       "action": {
-        "pay": "Pay", "empty": "Empty", "prepare": "Prepare",
-        "refund": "Refund", "ship": "Ship", "deliver": "Mark delivered"
+        "pay": "Pay",
+        "empty": "Empty",
+        "prepare": "Prepare",
+        "refund": "Refund",
+        "ship": "Ship",
+        "deliver": "Mark delivered"
       },
       "finalState": "Final state.",
       "reset": "Reset",
@@ -393,8 +471,8 @@
     },
     "intent": "Lets an object change its behavior when its internal state changes, as if it changed class.",
     "problem": "An order's logic fills up with 'if (state === ...)': which buttons to show, which transitions to allow. Each new state forces you to touch all those scattered conditionals.",
-    "solution": "Each state describes itself: its appearance and its valid transitions. The view just reads the current state and offers its actions. Adding a state is one more entry in the table, without touching the rest.",
-    "plain": "The object behaves differently depending on which 'mode' it's in, and each mode knows which others it can move to. That gets rid of the giant ifs scattered all over the code.",
+    "solution": "An OrderContext keeps the active state and delegates to a state object. Each concrete state decides which actions it accepts and which state it moves to. The view only dispatches actions.",
+    "plain": "The order has an active 'mode', and that mode is an object with its own rules. When you press an action, the order asks its current state what to do instead of filling the UI with ifs.",
     "analogy": "A traffic light (or your phone). When it's 'locked', the buttons do one thing; when 'unlocked', something else. The same button changes its effect depending on the state it's in.",
     "whenToUse": [
       "An object has states with clear transition rules: order, document, media player.",
@@ -408,12 +486,38 @@
     "cons": [
       "For just 2-3 very simple states it can be over-engineering.",
       "More objects or state tables to maintain."
+    ],
+    "structure": [
+      "Context: OrderContext keeps the active state and delegates actions.",
+      "State: common interface with handle(context, action).",
+      "ConcreteState: CartState, PaidState, ShippedState, etc. define valid transitions.",
+      "Client/UI: does not change states directly; it only dispatches actions."
+    ],
+    "implementation": [
+      "Identify which object will act as the context.",
+      "Define a state interface with the state-dependent actions.",
+      "Create one class per real state and move specific rules there.",
+      "Make the context delegate to the current state and expose a method for changing it."
+    ],
+    "avoid": [
+      "Do not use it if there are few states, they rarely change, and a simple declarative flow is enough.",
+      "Do not put UI logic inside states; states should model domain behavior."
+    ],
+    "relations": [
+      "It resembles Strategy because both delegate behavior through composition.",
+      "Unlike Strategy, states often know transitions and can change the context state.",
+      "It can coexist with Command when user actions are modeled as commands."
     ]
   },
   "chain-of-responsibility": {
     "demo": {
       "hint": "Configure the request and press <strong>Send</strong>. You'll see which links it passes and which one stops it. The order is Auth → Validation → Rate limit → Cache → System.",
-      "toggle": { "authenticated": "🔐 Authenticated", "validData": "🧪 Valid data", "rate": "🚦 Under the limit", "cached": "⚡ Has cache" },
+      "toggle": {
+        "authenticated": "🔐 Authenticated",
+        "validData": "🧪 Valid data",
+        "rate": "🚦 Under the limit",
+        "cached": "⚡ Has cache"
+      },
       "send": "📨 Send request",
       "passes": "passes →",
       "stops": "stops:",
@@ -527,8 +631,6 @@
       "Components stop knowing each other: more reusable.",
       "The coordination logic lives in a single place, easy to follow."
     ],
-    "cons": [
-      "The mediator can grow and become a 'god object' that knows everything."
-    ]
+    "cons": ["The mediator can grow and become a 'god object' that knows everything."]
   }
 }

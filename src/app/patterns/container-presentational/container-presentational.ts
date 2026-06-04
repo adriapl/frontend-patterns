@@ -61,9 +61,12 @@ export default class ContainerPresentational {
   /** Pide los datos al backend (responsabilidad del smart). */
   protected async reload(): Promise<void> {
     this.loading.set(true);
-    const data = await this.backend.getUsers(); // GET /users
-    this.users.set(data.map((u) => ({ id: u.id, name: u.name, role: u.role, favorite: false })));
-    this.loading.set(false);
+    try {
+      const data = await this.backend.getUsers(); // GET /users
+      this.users.set(data.map((u) => ({ id: u.id, name: u.name, role: u.role, favorite: false })));
+    } finally {
+      this.loading.set(false); // se libera aunque el backend falle
+    }
   }
 
   protected onToggleFavorite(id: number): void {

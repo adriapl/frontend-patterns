@@ -90,12 +90,15 @@ export default class Proxy {
   protected async load(id: number): Promise<void> {
     this.loading.set(true);
     const t0 = performance.now();
-    await this.api.fetchUser(id); // misma llamada, pase por caché o por red
-    const ms = Math.round(performance.now() - t0);
-    this.loading.set(false);
-    this.realCalls.set(this.real.calls);
-    const source: FetchLog['source'] = ms < 80 ? 'caché' : 'red';
-    this.log.update((l) => [{ id, source, ms }, ...l].slice(0, 6));
+    try {
+      await this.api.fetchUser(id); // misma llamada, pase por caché o por red
+      const ms = Math.round(performance.now() - t0);
+      this.realCalls.set(this.real.calls);
+      const source: FetchLog['source'] = ms < 80 ? 'caché' : 'red';
+      this.log.update((l) => [{ id, source, ms }, ...l].slice(0, 6));
+    } finally {
+      this.loading.set(false); // se libera aunque el backend falle
+    }
   }
 
   protected clear(): void {

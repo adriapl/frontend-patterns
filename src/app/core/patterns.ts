@@ -1,8 +1,6 @@
-export type PatternCategory =
-  | 'Creacional'
-  | 'Estructural'
-  | 'De comportamiento'
-  | 'Arquitectónico';
+import type { Route } from '@angular/router';
+
+export type PatternCategory = 'Creacional' | 'Estructural' | 'De comportamiento' | 'Arquitectónico';
 
 export interface PatternMeta {
   /** Segmento de URL: /patterns/<slug> */
@@ -14,21 +12,23 @@ export interface PatternMeta {
   tagline: string;
   /** Emoji/icono */
   icon: string;
+  /** Carga diferida del componente de la página del patrón. */
+  loadComponent: NonNullable<Route['loadComponent']>;
 }
 
 /**
  * Registro central de patrones. Es la única fuente de verdad:
  * de aquí se construyen el sidebar, la home y las rutas (lazy).
- * Para añadir un patrón nuevo: 1) crea su carpeta en patterns/,
- * 2) registra el loadComponent en app.routes.ts, 3) añade su meta aquí.
+ * Para añadir un patrón nuevo: crea su carpeta en patterns/ y añade su meta aquí.
  */
 export const PATTERNS: readonly PatternMeta[] = [
   {
     slug: 'singleton',
     name: 'Singleton',
     category: 'Creacional',
-    tagline: 'Una única instancia compartida en toda la app (servicios providedIn: root).',
+    tagline: 'Una única instancia compartida por el inyector raíz de Angular.',
     icon: '🔂',
+    loadComponent: () => import('../patterns/singleton/singleton'),
   },
   {
     slug: 'observer',
@@ -36,6 +36,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'De comportamiento',
     tagline: 'Productores emiten, múltiples observadores reaccionan (Signals y RxJS).',
     icon: '📡',
+    loadComponent: () => import('../patterns/observer/observer'),
   },
   {
     slug: 'strategy',
@@ -43,6 +44,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'De comportamiento',
     tagline: 'Algoritmos intercambiables seleccionables en tiempo de ejecución.',
     icon: '🎯',
+    loadComponent: () => import('../patterns/strategy/strategy'),
   },
   {
     slug: 'facade',
@@ -50,6 +52,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Estructural',
     tagline: 'Una API simple que oculta varios subsistemas (state facade).',
     icon: '🪟',
+    loadComponent: () => import('../patterns/facade/facade'),
   },
   {
     slug: 'container-presentational',
@@ -57,6 +60,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Arquitectónico',
     tagline: 'Separa el "qué datos" (smart) del "cómo se ve" (dumb).',
     icon: '🧩',
+    loadComponent: () => import('../patterns/container-presentational/container-presentational'),
   },
   {
     slug: 'adapter',
@@ -64,13 +68,15 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Estructural',
     tagline: 'Traduce una API externa al modelo que tu app espera.',
     icon: '🔌',
+    loadComponent: () => import('../patterns/adapter/adapter'),
   },
   {
     slug: 'factory',
     name: 'Factory Method',
     category: 'Creacional',
-    tagline: 'Un punto único decide qué objeto concreto crear según el tipo.',
+    tagline: 'Un creator base delega en subclases qué producto concreto crear.',
     icon: '🏭',
+    loadComponent: () => import('../patterns/factory/factory'),
   },
   {
     slug: 'builder',
@@ -78,6 +84,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Creacional',
     tagline: 'Construye objetos complejos paso a paso con una API fluida.',
     icon: '🧱',
+    loadComponent: () => import('../patterns/builder/builder'),
   },
   {
     slug: 'decorator',
@@ -85,6 +92,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Estructural',
     tagline: 'Añade responsabilidades envolviendo el objeto, sin herencia.',
     icon: '🎁',
+    loadComponent: () => import('../patterns/decorator/decorator'),
   },
   {
     slug: 'composite',
@@ -92,6 +100,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Estructural',
     tagline: 'Árboles parte-todo: trata igual a la hoja y al contenedor.',
     icon: '🌳',
+    loadComponent: () => import('../patterns/composite/composite'),
   },
   {
     slug: 'command',
@@ -99,13 +108,15 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'De comportamiento',
     tagline: 'Acciones como objetos: deshacer/rehacer, encolar, registrar.',
     icon: '⌨️',
+    loadComponent: () => import('../patterns/command/command'),
   },
   {
     slug: 'state',
     name: 'State',
     category: 'De comportamiento',
-    tagline: 'El objeto cambia de comportamiento al cambiar su estado interno.',
+    tagline: 'El contexto delega su comportamiento al objeto estado activo.',
     icon: '🔄',
+    loadComponent: () => import('../patterns/state/state'),
   },
   {
     slug: 'chain-of-responsibility',
@@ -113,6 +124,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'De comportamiento',
     tagline: 'La petición viaja por una fila de manejadores hasta que uno la atiende.',
     icon: '⛓️',
+    loadComponent: () => import('../patterns/chain-of-responsibility/chain-of-responsibility'),
   },
   {
     slug: 'proxy',
@@ -120,6 +132,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Estructural',
     tagline: 'Un sustituto con la misma cara que controla el acceso (caché, lazy, permisos).',
     icon: '🛡️',
+    loadComponent: () => import('../patterns/proxy/proxy'),
   },
   {
     slug: 'abstract-factory',
@@ -127,6 +140,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'Creacional',
     tagline: 'Crea familias de objetos que combinan entre sí (temas, kits de UI).',
     icon: '🎨',
+    loadComponent: () => import('../patterns/abstract-factory/abstract-factory'),
   },
   {
     slug: 'mediator',
@@ -134,6 +148,7 @@ export const PATTERNS: readonly PatternMeta[] = [
     category: 'De comportamiento',
     tagline: 'Los componentes se coordinan por un hub central, no entre ellos.',
     icon: '🗼',
+    loadComponent: () => import('../patterns/mediator/mediator'),
   },
 ] as const;
 

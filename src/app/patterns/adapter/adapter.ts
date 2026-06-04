@@ -90,17 +90,20 @@ export default class Adapter {
     this.loading.set(true);
     this.weather.set(null);
 
-    // La respuesta cruda llega del backend en el formato de cada proveedor…
-    if (provider === 'legacy') {
-      const raw = await this.backend.getWeatherLegacy('Sevilla');
-      this.rawJson.set(JSON.stringify(raw, null, 2));
-      this.weather.set(adaptLegacy(raw)); // …y el adapter la traduce a Weather
-    } else {
-      const raw = await this.backend.getWeatherModern('Sevilla');
-      this.rawJson.set(JSON.stringify(raw, null, 2));
-      this.weather.set(adaptModern(raw));
+    try {
+      // La respuesta cruda llega del backend en el formato de cada proveedor…
+      if (provider === 'legacy') {
+        const raw = await this.backend.getWeatherLegacy('Sevilla');
+        this.rawJson.set(JSON.stringify(raw, null, 2));
+        this.weather.set(adaptLegacy(raw)); // …y el adapter la traduce a Weather
+      } else {
+        const raw = await this.backend.getWeatherModern('Sevilla');
+        this.rawJson.set(JSON.stringify(raw, null, 2));
+        this.weather.set(adaptModern(raw));
+      }
+    } finally {
+      this.loading.set(false); // se libera aunque el backend falle
     }
-    this.loading.set(false);
   }
 
   protected readonly adapterCode = `export interface Weather {        // modelo interno único

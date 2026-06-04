@@ -1,9 +1,9 @@
 import { Injectable, signal, computed } from '@angular/core';
 
 /**
- * SINGLETON — `providedIn: 'root'` hace que Angular cree UNA sola
- * instancia para toda la aplicación a través del inyector raíz.
- * Cualquier componente que la inyecte comparte el mismo estado.
+ * SINGLETON EN ANGULAR — `providedIn: 'root'` hace que Angular cree UNA sola
+ * instancia por inyector raíz de la aplicación. Cualquier componente que la
+ * inyecte desde ese árbol comparte el mismo estado.
  */
 @Injectable({ providedIn: 'root' })
 export class CartStore {
