@@ -44,24 +44,42 @@
     "empty": "No requests yet."
   },
   "patterns": {
-    "singleton": { "tagline": "A single shared instance in Angular's root injector." },
-    "observer": { "tagline": "Producers emit, many observers react (Signals and RxJS)." },
-    "strategy": { "tagline": "Interchangeable algorithms selectable at runtime." },
-    "facade": { "tagline": "A simple API hiding several subsystems (state facade)." },
+    "singleton": {
+      "tagline": "A single shared instance in Angular's root injector."
+    },
+    "observer": {
+      "tagline": "Producers emit, many observers react (Signals and RxJS)."
+    },
+    "strategy": {
+      "tagline": "Interchangeable algorithms selectable at runtime."
+    },
+    "facade": {
+      "tagline": "A simple API hiding several subsystems (state facade)."
+    },
     "container-presentational": {
       "tagline": "Separates the \"what data\" (smart) from the \"how it looks\" (dumb)."
     },
-    "adapter": { "tagline": "Translates an external API into the model your app expects." },
+    "adapter": {
+      "tagline": "Translates an external API into the model your app expects."
+    },
     "factory": {
       "tagline": "A base creator delegates which concrete product to create to subclasses."
     },
-    "builder": { "tagline": "Builds complex objects step by step with a fluent API." },
+    "builder": {
+      "tagline": "Builds complex objects step by step with a fluent API."
+    },
     "decorator": {
       "tagline": "Adds responsibilities by wrapping the object, without inheritance."
     },
-    "composite": { "tagline": "Part-whole trees: treats the leaf and the container alike." },
-    "command": { "tagline": "Actions as objects: undo/redo, queue, log." },
-    "state": { "tagline": "The context delegates behavior to the active state object." },
+    "composite": {
+      "tagline": "Part-whole trees: treats the leaf and the container alike."
+    },
+    "command": {
+      "tagline": "Actions as objects: undo/redo, queue, log."
+    },
+    "state": {
+      "tagline": "The context delegates behavior to the active state object."
+    },
     "chain-of-responsibility": {
       "tagline": "The request travels down a line of handlers until one handles it."
     },
@@ -71,7 +89,9 @@
     "abstract-factory": {
       "tagline": "Creates families of objects that match each other (themes, UI kits)."
     },
-    "mediator": { "tagline": "Components coordinate through a central hub, not with each other." }
+    "mediator": {
+      "tagline": "Components coordinate through a central hub, not with each other."
+    }
   },
   "singleton": {
     "demo": {
@@ -126,7 +146,12 @@
       "small1": "computed reacts to the signal",
       "small2": "state derived from the reading",
       "small3": "moving average via stream",
-      "status": { "noData": "no data", "hot": "HOT 🔥", "cold": "COLD 🧊", "ok": "OK ✅" },
+      "status": {
+        "noData": "no data",
+        "hot": "HOT 🔥",
+        "cold": "COLD 🧊",
+        "ok": "OK ✅"
+      },
       "logEmpty": "effects log…",
       "signalTitle": "Producer + observers with Signals",
       "rxTitle": "Observer with RxJS (Subject + toSignal)"
@@ -148,6 +173,24 @@
     "cons": [
       "The order in which observers are notified is not guaranteed.",
       "If you forget to unsubscribe you can cause memory leaks (with Signals, Angular handles it for you)."
+    ],
+    "structure": [
+      "Publisher (subject) holding a list of subscribers.",
+      "Common subscriber interface (the notification signature).",
+      "Concrete subscribers that react to the event."
+    ],
+    "implementation": [
+      "Define the notification contract (in Angular, a signal or an Observable).",
+      "Expose the stream from the producer and keep writes private.",
+      "Consumers subscribe (computed/effect or subscribe) and react."
+    ],
+    "avoid": [
+      "If there is a single, fixed, known consumer: a direct call is simpler.",
+      "If the notification chains become hard to follow or cyclic."
+    ],
+    "relations": [
+      "Mediator centralizes communication; Observer broadcasts it to whoever subscribes.",
+      "In Angular, Signals and RxJS are its natural implementation."
     ]
   },
   "strategy": {
@@ -183,7 +226,25 @@
       "pct-25": "25% off",
       "fixed-15": "€15 off",
       "bulk": "By volume (tiered)"
-    }
+    },
+    "structure": [
+      "Context holding a reference to a strategy.",
+      "Common strategy interface with one method (apply).",
+      "Interchangeable concrete strategies."
+    ],
+    "implementation": [
+      "Extract each algorithm into an object/function with the same signature.",
+      "The context stores the chosen strategy and delegates to it.",
+      "The client injects or assigns the strategy at runtime."
+    ],
+    "avoid": [
+      "If you only have one or two algorithms that never change.",
+      "If the client should not know the differences between strategies."
+    ],
+    "relations": [
+      "State is similar, but its states know the transitions between each other.",
+      "Often paired with Factory to create the right strategy."
+    ]
   },
   "facade": {
     "demo": {
@@ -212,6 +273,24 @@
     ],
     "cons": [
       "If you don't keep it in check, the facade can become a 'god object' that knows too much."
+    ],
+    "structure": [
+      "Facade exposing simple methods to the client.",
+      "Complex subsystem with many parts the facade coordinates.",
+      "The client depends only on the facade."
+    ],
+    "implementation": [
+      "Identify the minimal set of operations the client needs.",
+      "Create a class that orchestrates the subsystems behind that API.",
+      "Make the client talk only to the facade, not to the parts."
+    ],
+    "avoid": [
+      "If the subsystem is already simple, the facade just adds indirection.",
+      "Prevent it from growing into a god object: split it if it does too much."
+    ],
+    "relations": [
+      "Adapter changes one interface to fit; Facade simplifies a whole set of them.",
+      "The facade is often a Singleton (a root service)."
     ]
   },
   "container-presentational": {
@@ -241,6 +320,24 @@
     "cons": [
       "More files and indirection for small cases.",
       "It can be overkill if the component is trivial."
+    ],
+    "structure": [
+      "Container (smart) that manages state, data and logic.",
+      "Presentational (dumb) that only renders with input() and emits with output().",
+      "The container composes the presentational by passing it data."
+    ],
+    "implementation": [
+      "Move fetching and state into the container.",
+      "Keep the presentational free of services: only inputs and outputs.",
+      "Wire both from the container template."
+    ],
+    "avoid": [
+      "For trivial components, the split costs more than it gives.",
+      "If you end up passing dozens of inputs/outputs, reconsider the boundary."
+    ],
+    "relations": [
+      "A frontend variant of separating logic and view; pairs with Observer/Signals for state.",
+      "The presentational often pairs with a store (Facade) living in the container."
     ]
   },
   "adapter": {
@@ -272,6 +369,24 @@
     "cons": [
       "Adds an extra layer of indirection.",
       "Too many different adapters can make the flow harder to follow."
+    ],
+    "structure": [
+      "Target interface the client expects.",
+      "Adaptee: the existing service with an incompatible interface.",
+      "Adapter implementing the target and translating to the adaptee."
+    ],
+    "implementation": [
+      "Define the internal model your app expects.",
+      "Create one adapter per provider that translates its raw response to that model.",
+      "Make the UI consume only the internal model."
+    ],
+    "avoid": [
+      "If you own the source code, changing it may beat wrapping it.",
+      "If you need tons of adapters, check whether the interface design is the real problem."
+    ],
+    "relations": [
+      "Facade simplifies a subsystem; Adapter makes one specific interface compatible.",
+      "Decorator also wraps, but to add behavior, not to translate."
     ]
   },
   "factory": {
@@ -312,32 +427,33 @@
       "If there is no common creator logic, a simple factory may be enough."
     ],
     "structure": [
-      "Product: common interface for all notifications.",
-      "ConcreteProduct: SuccessNotification, ErrorNotification, etc.",
-      "Creator: declares the Factory Method and contains common logic that uses the product.",
-      "ConcreteCreator: overrides the Factory Method to return a concrete product."
+      "Abstract product and concrete products.",
+      "Base creator with an (overridable) factory method.",
+      "Concrete creators that decide which product to create."
     ],
     "implementation": [
-      "Define a common interface for products.",
-      "Create a base creator with a common operation that calls the factory method.",
-      "Move concrete construction into derived creators.",
-      "Make the client use the base creator or an abstraction, not concrete products."
+      "Declare the abstract product and the factory method signature.",
+      "Move each new into a concrete creator that overrides it.",
+      "The client works with the abstract creator and product."
     ],
     "avoid": [
-      "Do not use it just to hide a tiny switch if there is no hierarchy or shared creator logic.",
-      "Do not confuse a createX(type) function with classic Factory Method; that is closer to a simple factory."
+      "If there is a single product type that will never grow: a direct new is enough.",
+      "If you do not need the creator hierarchy, a Simple Factory (function) is lighter."
     ],
     "relations": [
-      "It often evolves into Abstract Factory when you need families of related products.",
-      "It is often a specialization of Template Method: one algorithm step is delegated to the factory method.",
-      "Prototype can replace it when you prefer cloning configured products over creating creator subclasses."
+      "Abstract Factory groups several factory methods to build families.",
+      "It often starts simple and evolves toward Abstract Factory or Prototype."
     ]
   },
   "builder": {
     "demo": {
       "size": "Size",
       "crustLabel": "Base",
-      "crust": { "fina": "thin", "gruesa": "thick", "rellena": "stuffed" },
+      "crust": {
+        "fina": "thin",
+        "gruesa": "thick",
+        "rellena": "stuffed"
+      },
       "pizza": "Pizza",
       "noExtras": "no extras",
       "chainTitle": "Your selection, as a fluent chain"
@@ -356,7 +472,25 @@
       "Readable, step-by-step, self-explanatory construction.",
       "You reuse the same process for different configurations."
     ],
-    "cons": ["For simple objects, writing the builder class is more code than it's worth."]
+    "cons": ["For simple objects, writing the builder class is more code than it's worth."],
+    "structure": [
+      "Builder with one method per step (chainable).",
+      "Complex product being assembled.",
+      "A build() method that returns the final result."
+    ],
+    "implementation": [
+      "Create a builder with one method per option or step.",
+      "Make each step return this to chain calls.",
+      "build() assembles, validates and returns the immutable product."
+    ],
+    "avoid": [
+      "For simple objects with few fields: a literal or constructor is enough.",
+      "If steps have no order or validation, the builder is over-engineering."
+    ],
+    "relations": [
+      "Factory creates in one go; Builder constructs step by step.",
+      "It can use a Director that encapsulates reusable construction recipes."
+    ]
   },
   "decorator": {
     "demo": {
@@ -386,6 +520,24 @@
     "cons": [
       "Many small layers can be hard to follow when debugging.",
       "Sometimes the order in which you wrap matters."
+    ],
+    "structure": [
+      "Base component (common interface).",
+      "Concrete component to be extended.",
+      "Decorators that wrap and share the same interface."
+    ],
+    "implementation": [
+      "Define the interface shared by base and decorators.",
+      "Each decorator stores the wrapped object and delegates to it.",
+      "Stack decorators at runtime, adding behavior."
+    ],
+    "avoid": [
+      "If there is a single fixed extension: a subclass or direct composition is simpler.",
+      "If wrapping order produces subtle, hard-to-reason bugs."
+    ],
+    "relations": [
+      "Adapter changes the interface; Decorator keeps it and adds to it.",
+      "Composite shares its recursive structure: Composite aggregates, Decorator extends."
     ]
   },
   "composite": {
@@ -409,6 +561,24 @@
     ],
     "cons": [
       "If the node types are very different, forcing a common interface can feel artificial."
+    ],
+    "structure": [
+      "Common Component interface shared by leaf and composite.",
+      "Leaf (simple element).",
+      "Composite that holds children and delegates to them."
+    ],
+    "implementation": [
+      "Declare the common operation in the Component interface.",
+      "The leaf resolves it directly; the composite walks its children.",
+      "The client treats both via the interface, without asking the type."
+    ],
+    "avoid": [
+      "If your data is not a tree, forcing the pattern complicates things for nothing.",
+      "If leaf and composite differ a lot, a common interface feels artificial."
+    ],
+    "relations": [
+      "Often traversed with Iterator and processed with Visitor.",
+      "Decorator shares its recursive structure, but with a single child."
     ]
   },
   "command": {
@@ -437,6 +607,24 @@
     "cons": [
       "One more object (or function) per action.",
       "Undo must be the EXACT inverse of execute, or the history gets corrupted."
+    ],
+    "structure": [
+      "Command interface with execute() and undo().",
+      "Concrete commands that encapsulate an action.",
+      "Invoker that stores and triggers commands (undo/redo stacks)."
+    ],
+    "implementation": [
+      "Turn each action into an object with execute and its inverse undo.",
+      "The invoker stacks what is executed and moves between undo and redo.",
+      "Trigger the same command from button, menu or shortcut."
+    ],
+    "avoid": [
+      "For trivial actions without undo or reuse: a direct handler is enough.",
+      "If undo cannot be a reliable inverse, consider Memento (snapshots)."
+    ],
+    "relations": [
+      "Memento stores the state to undo; Command stores the operation.",
+      "A command queue relates to Chain of Responsibility."
     ]
   },
   "state": {
@@ -488,25 +676,22 @@
       "More objects or state tables to maintain."
     ],
     "structure": [
-      "Context: OrderContext keeps the active state and delegates actions.",
-      "State: common interface with handle(context, action).",
-      "ConcreteState: CartState, PaidState, ShippedState, etc. define valid transitions.",
-      "Client/UI: does not change states directly; it only dispatches actions."
+      "Context holding a reference to the active state.",
+      "State interface with the state-dependent actions.",
+      "Concrete states that decide transitions."
     ],
     "implementation": [
-      "Identify which object will act as the context.",
-      "Define a state interface with the state-dependent actions.",
-      "Create one class per real state and move specific rules there.",
-      "Make the context delegate to the current state and expose a method for changing it."
+      "Extract each state into a class implementing the interface.",
+      "The context delegates the action to the active state (dispatch to handle).",
+      "Each state decides the transition and asks the context to change."
     ],
     "avoid": [
-      "Do not use it if there are few states, they rarely change, and a simple declarative flow is enough.",
-      "Do not put UI logic inside states; states should model domain behavior."
+      "With 2-3 very simple states, a table or a switch may be enough.",
+      "If states have little behavior of their own, the hierarchy is not worth it."
     ],
     "relations": [
-      "It resembles Strategy because both delegate behavior through composition.",
-      "Unlike Strategy, states often know transitions and can change the context state.",
-      "It can coexist with Command when user actions are modeled as commands."
+      "Strategy swaps algorithms; State swaps behavior tied to transitions.",
+      "The context is usually exposed via a service (Singleton) or a store."
     ]
   },
   "chain-of-responsibility": {
@@ -541,6 +726,24 @@
     "cons": [
       "A request could reach the end without anyone handling it (you must plan for that).",
       "Following the flow hopping from link to link is harder to debug."
+    ],
+    "structure": [
+      "Handler interface with a handle method and a link to the next.",
+      "Concrete handlers that process or pass on.",
+      "Client that builds the chain and sends the request."
+    ],
+    "implementation": [
+      "Give each handler a reference to the next (setNext).",
+      "In handle: process and stop, or delegate to the next.",
+      "Build the chain by linking handlers in the desired order."
+    ],
+    "avoid": [
+      "If the order is fixed and all steps always run: a simple list or pipeline is enough.",
+      "If a request can go unhandled without you controlling it."
+    ],
+    "relations": [
+      "Decorator also chains wrappers, but all act; here one can stop the chain.",
+      "Command can travel down the chain as the request to process."
     ]
   },
   "proxy": {
@@ -572,12 +775,34 @@
     "cons": [
       "One more layer of indirection.",
       "The response may take different times depending on whether it hits the real one (cache vs network)."
+    ],
+    "structure": [
+      "Service interface shared by real and proxy.",
+      "Real service with the logic.",
+      "Proxy implementing the interface and controlling access to the real one."
+    ],
+    "implementation": [
+      "Create a proxy with the same interface as the real service.",
+      "Before or after delegating, add cache, lazy loading, permissions or logging.",
+      "The client receives the proxy without noticing the change."
+    ],
+    "avoid": [
+      "If you do not need to control access, the proxy just adds indirection.",
+      "If variable latency (cache vs real) confuses, make it explicit in the UI."
+    ],
+    "relations": [
+      "Decorator adds behavior; Proxy controls access (same structure, different intent).",
+      "Adapter changes the interface; Proxy keeps it identical."
     ]
   },
   "abstract-factory": {
     "demo": {
       "hint": "Switch the theme. The three elements are re-created from the SAME factory, so they always match. The code that renders them doesn't change.",
-      "theme": { "light": "☀️ Light", "dark": "🌙 Dark", "neon": "💜 Neon" },
+      "theme": {
+        "light": "☀️ Light",
+        "dark": "🌙 Dark",
+        "neon": "💜 Neon"
+      },
       "cardTitle": "Sample card",
       "badge": "NEW",
       "body": "Button, card and badge come from the <strong>{{name}}</strong> theme and match each other.",
@@ -601,6 +826,24 @@
     "cons": [
       "Adding a new PRODUCT to the family forces you to touch every factory.",
       "More interfaces and classes to maintain."
+    ],
+    "structure": [
+      "Product interfaces (one per type in the family).",
+      "Abstract factory with one creation method per product.",
+      "Concrete factories that produce a coherent variant."
+    ],
+    "implementation": [
+      "Declare one interface per product of the family.",
+      "Declare the abstract factory with one createX per product.",
+      "Each concrete factory creates its variant; the client uses only abstractions."
+    ],
+    "avoid": [
+      "If you only have one product (not a family): Factory Method is enough.",
+      "If families rarely change, the hierarchy adds needless weight."
+    ],
+    "relations": [
+      "Its methods are usually Factory Methods.",
+      "Concrete factories are often Singletons; products can be built with Builder or Prototype."
     ]
   },
   "mediator": {
@@ -631,6 +874,24 @@
       "Components stop knowing each other: more reusable.",
       "The coordination logic lives in a single place, easy to follow."
     ],
-    "cons": ["The mediator can grow and become a 'god object' that knows everything."]
+    "cons": ["The mediator can grow and become a 'god object' that knows everything."],
+    "structure": [
+      "Mediator interface with a notification method.",
+      "Concrete mediator that centralizes coordination.",
+      "Components that only talk to the mediator."
+    ],
+    "implementation": [
+      "Remove direct communication between components.",
+      "Each component notifies events to the mediator.",
+      "The mediator concentrates the rules and decides what each one does."
+    ],
+    "avoid": [
+      "With few components and little interaction, it adds a needless layer.",
+      "Watch that the mediator does not grow into a god object."
+    ],
+    "relations": [
+      "Observer broadcasts to subscribers; Mediator centralizes and coordinates bidirectionally.",
+      "Facade simplifies a subsystem without coordinating it; the mediator actively coordinates."
+    ]
   }
 }
