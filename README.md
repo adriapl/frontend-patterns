@@ -1,59 +1,100 @@
-# FrontendPatterns
+# Frontend Patterns
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.0.
+An interactive catalog of design patterns implemented with **Angular 22**. Each pattern has a dedicated page with real code, a live demo, and bilingual explanations (EN / ES).
 
-## Development server
+## Patterns included
 
-To start a local development server, run:
+### Creational
+| Pattern | Example in the app |
+|---|---|
+| 🔂 Singleton | `CartStore` as a shared root-level service |
+| 🏭 Factory Method | `NotificationFactory` that creates alerts, toasts, or banners |
+| 🧱 Builder | Fluent pizza builder constructed step by step |
+| 🎨 Abstract Factory | UI theme families (light / dark) |
+
+### Structural
+| Pattern | Example in the app |
+|---|---|
+| 🪟 Facade | `CheckoutFacade` orchestrating stock, payment, and shipping |
+| 🔌 Adapter | Translating an external weather API into the app's internal model |
+| 🎁 Decorator | Adding extras to a base coffee without modifying the original class |
+| 🌳 Composite | File system (leaves and folders sharing the same interface) |
+| 🛡️ Proxy | `CachingUserApi` with transparent caching and request logging |
+
+### Behavioral
+| Pattern | Example in the app |
+|---|---|
+| 📡 Observer | Signals and RxJS: producers emit, multiple observers react |
+| 🎯 Strategy | Interchangeable discount strategies selected at runtime |
+| ⌨️ Command | Action history with undo/redo support |
+| 🔄 State | Order lifecycle (pending → preparing → shipped → delivered) |
+| ⛓️ Chain of Responsibility | Validation pipeline where each handler passes or stops the request |
+| 🗼 Mediator | Central hub coordinating profile components without them knowing each other |
+
+### Architectural
+| Pattern | Example in the app |
+|---|---|
+| 🧩 Container / Presentational | Smart (data) / dumb (view) split in a user list |
+
+## Stack
+
+- **Angular 22** — standalone components, signals, lazy routes
+- **Transloco 8** — i18n (EN / ES)
+- **Vitest 4** — unit tests
+- **Prettier** — code formatting
+- **TypeScript 6**
+
+## Requirements
+
+- Node.js `22.22.3` (see `.nvmrc`)
+- npm `10.9.8`
+
+## Getting started
 
 ```bash
-ng serve
+# Install dependencies
+npm install
+
+# Development server
+npm start
+# → http://localhost:4200
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Available scripts
 
-## Code scaffolding
+| Command | Description |
+|---|---|
+| `npm start` | Development server with hot-reload |
+| `npm run build` | Production build (output in `dist/`) |
+| `npm run watch` | Incremental build in development mode |
+| `npm test` | Unit tests with Vitest |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Project structure
 
-```bash
-ng generate component component-name
+```
+src/app/
+├── core/
+│   ├── patterns.ts          # Central pattern registry (single source of truth)
+│   ├── i18n.ts              # Language facade over Transloco
+│   └── mock-backend.ts      # Simulated backend for network examples
+├── patterns/                # One directory per pattern (lazy-loaded)
+│   ├── singleton/
+│   ├── factory/
+│   └── ...
+└── shared/
+    ├── code-block/          # Source code viewer
+    ├── language-switcher/   # EN / ES selector
+    ├── pattern-shell/       # Reusable layout for each pattern page
+    └── request-log/         # Simulated HTTP request log
+public/i18n/
+├── en.json                  # English translations
+└── es.json                  # Spanish translations
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Adding a new pattern
 
-```bash
-ng generate --help
-```
+1. Create the folder `src/app/patterns/<slug>/`.
+2. Implement the page component and the pattern logic.
+3. Register the pattern in `src/app/core/patterns.ts` with its `slug`, `name`, `category`, `tagline`, `icon`, and `loadComponent`.
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The sidebar, home page, and routes are generated automatically from that registry.
