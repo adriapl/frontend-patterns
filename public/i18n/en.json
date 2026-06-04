@@ -91,6 +91,27 @@
     },
     "mediator": {
       "tagline": "Components coordinate through a central hub, not with each other."
+    },
+    "bridge": {
+      "tagline": "Splits abstraction and implementation into independent hierarchies."
+    },
+    "flyweight": {
+      "tagline": "Shares intrinsic state among thousands of objects to save memory."
+    },
+    "iterator": {
+      "tagline": "Traverses a collection without exposing its internal structure."
+    },
+    "memento": {
+      "tagline": "Saves and restores an object's previous state without breaking encapsulation."
+    },
+    "prototype": {
+      "tagline": "Creates new objects by cloning a pre-configured prototype."
+    },
+    "template-method": {
+      "tagline": "Defines an algorithm skeleton in the base class; subclasses override specific steps."
+    },
+    "visitor": {
+      "tagline": "Adds operations to objects without modifying their classes, using double dispatch."
     }
   },
   "singleton": {
@@ -892,6 +913,400 @@
     "relations": [
       "Observer broadcasts to subscribers; Mediator centralizes and coordinates bidirectionally.",
       "Facade simplifies a subsystem without coordinating it; the mediator actively coordinates."
+    ]
+  },
+  "bridge": {
+    "demo": {
+      "device": "Device",
+      "remote": "Remote type",
+      "tv": "TV",
+      "radio": "Radio",
+      "remoteBasic": "Basic remote",
+      "remoteAdvanced": "Advanced remote",
+      "power": "Power",
+      "mute": "Mute",
+      "off": "standby",
+      "channel": "CH",
+      "volume": "VOL",
+      "hint": "Switch the device and the remote independently. The <strong>same remote</strong> works with any device; the <strong>same device</strong> responds to any remote. Both hierarchies evolve separately.",
+      "usageTitle": "Client code: pair any abstraction with any implementation"
+    },
+    "intent": "Splits a large class or a set of closely related classes into two separate hierarchies — abstraction and implementation — so they can be developed independently.",
+    "problem": "You have shapes (Circle, Square) and want to add colors (Red, Blue). Solving it with subclasses forces BlueCircle, RedCircle, BlueSquare… The hierarchy explodes exponentially with every new dimension.",
+    "solution": "Extract one dimension (color/renderer) into its own hierarchy. The abstraction holds a reference to the implementation and delegates to it. Adding a new color or a new shape never touches the other hierarchy.",
+    "plain": "Two ladders side by side, connected by a bridge. You can climb any rung on the left ladder and hook it to any rung on the right ladder — independently, without rebuilding either.",
+    "analogy": "A universal remote control. The remote (abstraction) knows nothing about the device brand; the device (implementation) knows nothing about which remote is used. You swap one without touching the other.",
+    "whenToUse": [
+      "You want to extend a class in two independent dimensions (e.g. type × renderer).",
+      "You need to switch the implementation at runtime.",
+      "You want to avoid a class hierarchy that grows exponentially with each new combination."
+    ],
+    "pros": [
+      "You can develop both hierarchies independently.",
+      "Open/Closed: add new abstractions or implementations without touching each other."
+    ],
+    "cons": [
+      "Adds indirection — may be overkill when the class has only one dimension.",
+      "Can be harder to follow than a flat inheritance hierarchy."
+    ],
+    "structure": [
+      "Abstraction: high-level control logic with a reference to the implementation.",
+      "Implementation interface: primitive operations the abstraction relies on.",
+      "Concrete implementations: platform-specific code.",
+      "Refined abstractions: variants of the control logic."
+    ],
+    "implementation": [
+      "Identify the orthogonal dimensions (e.g. shape vs. color, remote vs. device).",
+      "Extract one dimension into an interface; the other holds a reference to it.",
+      "Client pairs one side with the other at construction time."
+    ],
+    "avoid": [
+      "If there is only one dimension, plain inheritance or composition is simpler.",
+      "If the two hierarchies always evolve together, the split adds unnecessary indirection."
+    ],
+    "relations": [
+      "Adapter makes incompatible interfaces work together after the fact; Bridge is designed up-front.",
+      "Bridge, State and Strategy all rely on composition — but solve different problems."
+    ]
+  },
+  "flyweight": {
+    "demo": {
+      "count": "Markers",
+      "generate": "Generate",
+      "total": "Total markers",
+      "flyweights": "Flyweight objects",
+      "savings": "Objects saved",
+      "category": {
+        "restaurant": "Restaurant",
+        "park": "Park",
+        "shop": "Shop",
+        "hotel": "Hotel",
+        "museum": "Museum"
+      },
+      "hint": "No matter how many markers you generate, there are only <strong>5 flyweight objects</strong> in the pool — one per category. All markers of the same type share the same style object.",
+      "usageTitle": "Client code: factory returns shared instances"
+    },
+    "intent": "Lets you fit more objects into available RAM by sharing common parts of state between multiple objects instead of keeping all data in each object.",
+    "problem": "Rendering thousands of map markers, particles, or icons each as a full object consumes huge amounts of RAM when most of their data (color, icon, shape) is identical across instances.",
+    "solution": "Split state into intrinsic (shared, immutable — stored in the flyweight) and extrinsic (unique per instance — passed in or stored in context). A factory manages the pool of flyweights, returning an existing one when possible.",
+    "plain": "Instead of making a fresh copy of the stamp for every letter, you keep one stamp and just press it in a different place each time. The stamp (flyweight) is shared; only the position (extrinsic state) varies.",
+    "analogy": "Characters in a word processor. The letter 'A' is rendered thousands of times, but there is only one font/glyph object in memory — only the position on the page changes.",
+    "whenToUse": [
+      "Your app must create a huge number of similar objects and RAM is a concern.",
+      "Most of the object's state can be made extrinsic (passed from the outside).",
+      "Objects can be grouped into a small number of shared types."
+    ],
+    "pros": [
+      "Dramatically reduces RAM if you have many similar objects.",
+      "Shared flyweights are immutable and therefore thread-safe."
+    ],
+    "cons": [
+      "Trading RAM for CPU: extrinsic state must be recalculated or passed on each call.",
+      "More complex code — the intrinsic/extrinsic split is not always obvious."
+    ],
+    "structure": [
+      "Flyweight: stores intrinsic (shared, immutable) state.",
+      "Context: stores extrinsic (unique) state + a reference to a flyweight.",
+      "Flyweight factory: manages the pool and returns existing flyweights when possible.",
+      "Client: computes extrinsic state and calls flyweight methods."
+    ],
+    "implementation": [
+      "Identify which fields are the same across many objects (intrinsic) and which are unique (extrinsic).",
+      "Move intrinsic fields into an immutable flyweight class.",
+      "Create a factory that caches flyweights by their intrinsic state.",
+      "Store only a reference to the flyweight plus the extrinsic state in each context object."
+    ],
+    "avoid": [
+      "If the number of objects is small, the added complexity is not worth it.",
+      "If the intrinsic/extrinsic boundary is unclear or changes often."
+    ],
+    "relations": [
+      "Composite leaf nodes can be implemented as Flyweights to save RAM in large trees.",
+      "Flyweight resembles Singleton but allows multiple instances with different intrinsic states."
+    ]
+  },
+  "iterator": {
+    "demo": {
+      "page": "Page",
+      "total": "total",
+      "items": "items",
+      "traversal": "Traversal",
+      "forward": "Forward",
+      "reverse": "Reverse",
+      "prev": "Prev",
+      "next": "Next",
+      "reset": "Reset",
+      "roles": {
+        "frontend": "Frontend Dev",
+        "backend": "Backend Dev",
+        "designer": "Designer",
+        "devops": "DevOps",
+        "qa": "QA Engineer",
+        "lead": "Tech Lead",
+        "pm": "PM",
+        "data": "Data Analyst",
+        "fullstack": "Fullstack Dev",
+        "mobile": "Mobile Dev"
+      },
+      "hint": "The component calls <code>hasNext()</code> and <code>next()</code> — it never accesses the underlying array directly. Switch Forward/Reverse to swap traversal algorithms without changing the UI.",
+      "usageTitle": "Client code: only the Iterator interface"
+    },
+    "intent": "Lets you traverse elements of a collection without exposing its underlying representation (list, tree, stack, etc.).",
+    "problem": "A collection may be a flat list, a tree, a graph, or a paginated API. If the client hardcodes how to traverse it, swapping the data structure or the traversal order breaks everything.",
+    "solution": "Extract traversal into a separate iterator object with a common interface (hasNext / next / reset). The client uses the iterator, not the collection internals. Different iterators can traverse the same collection in different ways.",
+    "plain": "You get a TV guide instead of flipping through every channel manually. The guide (iterator) knows how to go to the next item; you don't need to know how the channels are stored.",
+    "analogy": "A GPS navigator in a city. You ask it for the next turn — you don't care whether the map is stored as a graph, a grid, or tiles. The navigator encapsulates traversal.",
+    "whenToUse": [
+      "Your collection has a complex internal structure you want to hide from clients.",
+      "You need to support multiple traversal algorithms over the same collection.",
+      "You want a uniform interface to iterate different collection types."
+    ],
+    "pros": [
+      "Single Responsibility: traversal logic moves out of the collection.",
+      "Open/Closed: add new iterators without changing the collection or the client."
+    ],
+    "cons": [
+      "Overkill for simple collections where a plain for-loop is enough.",
+      "Managing iterator state can introduce subtle bugs with concurrent access."
+    ],
+    "structure": [
+      "Iterator interface: hasNext(), next(), reset().",
+      "Concrete iterator: encapsulates traversal state (current position).",
+      "Collection interface: createIterator() factory method.",
+      "Concrete collection: returns an iterator compatible with its structure."
+    ],
+    "implementation": [
+      "Define the Iterator interface with at least hasNext() and next().",
+      "Add a createIterator() method to the collection that returns the iterator.",
+      "Client uses only the iterator interface — never the collection internals."
+    ],
+    "avoid": [
+      "For simple arrays or lists, a plain for-of loop is clearer.",
+      "If you only need one traversal order and it never changes."
+    ],
+    "relations": [
+      "Composite trees are often traversed with Iterators.",
+      "Memento can be used with Iterator to save and restore traversal position."
+    ]
+  },
+  "memento": {
+    "demo": {
+      "placeholder": "Type something and save checkpoints…",
+      "save": "Save checkpoint",
+      "undo": "Undo",
+      "redo": "Redo",
+      "history": "Checkpoint history",
+      "empty": "No checkpoints yet.",
+      "hint": "Each <strong>Save checkpoint</strong> stores a Memento. Undo/Redo move a history cursor without exposing snapshot state — the caretaker treats mementos as opaque tokens.",
+      "usageTitle": "Originator + Caretaker usage"
+    },
+    "intent": "Lets you save and restore the previous state of an object without revealing the details of its implementation.",
+    "problem": "You want undo/redo in a text editor. Reading private fields from outside violates encapsulation. Making them public makes the class fragile and leaks internals.",
+    "solution": "The editor (originator) creates its own snapshot (memento) with full access to private data. The history (caretaker) stores mementos as opaque tokens — it can pass them back but never read their contents.",
+    "plain": "Like taking a photo of your desk before rearranging it. If you don't like the result, you look at the photo and put everything back — without anyone else needing to know what was where.",
+    "analogy": "Video game save points. The game saves its entire internal state to a file. You can load that file later to restore the exact state — without the save system knowing what was inside.",
+    "whenToUse": [
+      "You need undo/redo and reading private state from outside would violate encapsulation.",
+      "You need rollback on error (transactional operations).",
+      "You want to take snapshots without coupling the snapshot logic to the originator's internals."
+    ],
+    "pros": [
+      "Produces snapshots without violating encapsulation.",
+      "The caretaker is simple — it just stores and returns mementos."
+    ],
+    "cons": [
+      "Can consume lots of RAM if snapshots are large or frequent.",
+      "The caretaker must track the originator's lifecycle to destroy obsolete mementos."
+    ],
+    "structure": [
+      "Originator: creates and restores its own mementos.",
+      "Memento: immutable snapshot of the originator's state.",
+      "Caretaker: stores mementos in a history list, moves a cursor, never reads their contents."
+    ],
+    "implementation": [
+      "Add save() → Memento and restore(m) to the originator.",
+      "Make the Memento immutable (constructor-only, no setters).",
+      "The caretaker moves backward/forward through mementos for undo/redo — treats them as black boxes."
+    ],
+    "avoid": [
+      "If state is trivial and public, a simple assignment may be enough.",
+      "If snapshots are expensive (large state), consider incremental diffs instead."
+    ],
+    "relations": [
+      "Command + Memento together: commands perform actions, mementos save the state before each one.",
+      "Prototype can be a simpler alternative if the object is easy to deep-clone."
+    ]
+  },
+  "prototype": {
+    "demo": {
+      "templates": "Prototype registry",
+      "clone": "Clone",
+      "cloneOf": "Clone of",
+      "editHint": "Edit the title — the original prototype is untouched.",
+      "origNote": "Original prototype title:",
+      "hint": "Cloning copies the config deeply. Modifying the clone's title or tags never changes the prototype in the registry.",
+      "usageTitle": "Clone and customize — original stays intact",
+      "cards": {
+        "product": {
+          "title": "Product Card",
+          "subtitle": "E-commerce item",
+          "tags": ["featured", "sale"]
+        },
+        "article": {
+          "title": "Article Card",
+          "subtitle": "Blog post",
+          "tags": ["tech", "tutorial"]
+        },
+        "profile": {
+          "title": "User Profile",
+          "subtitle": "Team member",
+          "tags": ["admin", "active"]
+        }
+      }
+    },
+    "intent": "Lets you copy existing objects without making your code dependent on their classes.",
+    "problem": "You need many slightly different objects of the same kind. Building each from scratch with constructors is repetitive and couples the client to concrete classes. Copying from outside is impossible if fields are private.",
+    "solution": "Each object implements a clone() method that copies itself, including private fields. A prototype registry stores pre-built objects ready to clone. The client clones a prototype and customizes the copy.",
+    "plain": "Instead of filling out a new form from scratch every time, you take a template, photocopy it, and write your changes on the copy. The original stays blank for next time.",
+    "analogy": "Cell mitosis. One cell divides into two identical copies. Each copy has all the parent's data and then evolves independently.",
+    "whenToUse": [
+      "Object creation is expensive (complex config, network call) and you want to clone a ready-made instance instead.",
+      "You need many slightly different objects and configuring each from scratch is repetitive.",
+      "You want to decouple the client from the concrete class being instantiated."
+    ],
+    "pros": [
+      "Clone complex objects without coupling to their class.",
+      "Pre-built prototypes in a registry replace repetitive factory code."
+    ],
+    "cons": [
+      "Deep cloning objects with circular references can be tricky.",
+      "Subclasses must all implement clone() correctly."
+    ],
+    "structure": [
+      "Prototype interface with a clone() method.",
+      "Concrete prototypes that implement clone() (deep copy of their state).",
+      "Prototype registry: a map of named, pre-built instances ready to clone.",
+      "Client: asks the registry for a prototype and calls clone()."
+    ],
+    "implementation": [
+      "Define a Cloneable interface with a clone() method.",
+      "Implement clone() to copy all fields — make sure arrays and nested objects are deep-copied.",
+      "Build a prototype registry with pre-configured instances.",
+      "Client clones from the registry and modifies the copy."
+    ],
+    "avoid": [
+      "If construction is cheap and simple, a plain new with a config object is clearer.",
+      "If objects have many shared mutable references, deep cloning becomes complex."
+    ],
+    "relations": [
+      "Abstract Factory can use Prototype internally to create products.",
+      "Prototype can replace Memento when the object is easy to deep-clone."
+    ]
+  },
+  "template-method": {
+    "demo": {
+      "format": "Export format",
+      "input": "Input data",
+      "output": "Output",
+      "hint": "All three exporters call the same <code>export()</code> template method. Required steps vary per subclass; <code>buildFooter</code> is an optional hook with a default.",
+      "usageTitle": "Calling the same template method on different subclasses"
+    },
+    "intent": "Defines the skeleton of an algorithm in the base class, but lets subclasses override specific steps without changing the algorithm's structure.",
+    "problem": "Several classes share the same algorithm flow (open → parse → process → output) but differ in a few steps. Duplicating the shared code in each class makes maintenance hard.",
+    "solution": "The base class defines the template method that calls the steps in order. Subclasses override only the steps that differ. The template method itself is never overridden.",
+    "plain": "A recipe that says 'heat the pan, add the filling, fold, serve'. Everyone follows the same recipe, but each chef's filling is different. The sequence is fixed; only the ingredients step varies.",
+    "analogy": "A housing blueprint. The foundation, walls, and roof are the fixed skeleton; the interior design (paint, furniture) is left to the owner. Same structure, different details.",
+    "whenToUse": [
+      "Multiple classes share the same algorithm skeleton but differ in a few steps.",
+      "You want to avoid duplicating invariant code across subclasses.",
+      "You want to provide extension points (hooks) in an algorithm without exposing its whole structure."
+    ],
+    "pros": [
+      "Eliminates code duplication — the shared skeleton lives in one place.",
+      "Open/Closed: add new algorithm variants by adding subclasses, not modifying the base."
+    ],
+    "cons": [
+      "Violates Liskov Substitution if subclasses override steps in unexpected ways.",
+      "The more abstract steps, the harder it is to follow the algorithm at a glance."
+    ],
+    "structure": [
+      "Abstract class: the template method calls the steps in order.",
+      "Abstract primitive operations: steps subclasses must implement.",
+      "Hooks: optional steps with default (often empty) implementations.",
+      "Concrete subclasses: implement the required steps."
+    ],
+    "implementation": [
+      "Identify the invariant parts of the algorithm and move them into the template method.",
+      "Turn the varying parts into abstract methods (or hooks with defaults).",
+      "Subclasses implement only the steps that differ."
+    ],
+    "avoid": [
+      "If subclasses need to reorder steps — Strategy gives more flexibility.",
+      "If the algorithm has many steps with few differences — composition may be cleaner."
+    ],
+    "relations": [
+      "Strategy uses composition to swap whole algorithms; Template Method uses inheritance to vary steps.",
+      "Factory Method is often a specialisation of Template Method (one step is the factory)."
+    ]
+  },
+  "visitor": {
+    "demo": {
+      "docTitle": "Document (mixed nodes)",
+      "visitorTitle": "Apply a visitor",
+      "result": "Result",
+      "wordCount": "Word count",
+      "plainText": "Plain text",
+      "stats": "Stats",
+      "words": "{{count}} words",
+      "statsResult": "Texts: {{texts}} · Images: {{images}} ({{pixels}}px total) · Links: {{links}}",
+      "sample": {
+        "text1": "Design patterns are reusable solutions to common software problems.",
+        "heroAlt": "Hero banner",
+        "text2": "The Visitor pattern lets you add operations without changing the classes.",
+        "refactoring": "Refactoring Guru",
+        "diagramAlt": "UML diagram",
+        "text3": "Double dispatch is the key mechanism behind Visitor.",
+        "wikipedia": "Wikipedia: Visitor"
+      },
+      "hint": "Each node calls <code>v.visit*(this)</code> — double dispatch. Adding a new operation = new Visitor class; adding a new node type = update every visitor.",
+      "usageTitle": "Apply different visitors to the same document"
+    },
+    "intent": "Lets you separate algorithms from the objects on which they operate, adding new operations without modifying the classes.",
+    "problem": "You need to add multiple unrelated operations (word count, export, validation) to a class hierarchy (TextNode, ImageNode, LinkNode). Adding each directly pollutes the classes and requires modifying them every time.",
+    "solution": "Each node class only has accept(visitor). Each visitor implements one visitX() method per node type. Double dispatch routes the call: node.accept(v) calls v.visitText(this) — the right method for the right type, no conditionals.",
+    "plain": "An inspector visits each room in a building and does a different job depending on the room type — checks electricity in the server room, fire exits in the kitchen. The rooms don't change; you just send a different inspector.",
+    "analogy": "An insurance agent visiting buildings. Depending on the type (house, bank, café) they offer a different policy. The buildings don't change — the agent's behavior adapts to each type.",
+    "whenToUse": [
+      "You need to add many unrelated operations to a stable class hierarchy without modifying it.",
+      "You want to accumulate state across several objects of different types (e.g. collect stats from a document).",
+      "The class hierarchy changes rarely but new operations are added often."
+    ],
+    "pros": [
+      "Open/Closed: add new operations by adding visitor classes — existing nodes stay untouched.",
+      "Single Responsibility: each visitor encapsulates one operation."
+    ],
+    "cons": [
+      "Adding a new node type requires updating every existing visitor.",
+      "Visitors may need access to the element's private state — breaks encapsulation."
+    ],
+    "structure": [
+      "Visitor interface: one visitX() method per concrete element type.",
+      "Concrete visitors: implement the operation for each element type.",
+      "Element interface: accept(visitor) method.",
+      "Concrete elements: call the right visitor method via double dispatch."
+    ],
+    "implementation": [
+      "Add accept(visitor) to each element class — it calls visitor.visit*(this).",
+      "Define the Visitor interface with one method per element type.",
+      "Each concrete visitor implements the operation for all element types."
+    ],
+    "avoid": [
+      "If the element hierarchy changes often — every new element requires updating all visitors.",
+      "If elements need to stay completely opaque (visitor needs access to internals)."
+    ],
+    "relations": [
+      "Composite trees are often processed with Visitor for recursive operations.",
+      "Iterator can be used to traverse a collection while Visitor processes each element."
     ]
   }
 }

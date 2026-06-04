@@ -91,6 +91,27 @@
     },
     "mediator": {
       "tagline": "Los componentes se coordinan por un hub central, no entre ellos."
+    },
+    "bridge": {
+      "tagline": "Separa abstracción e implementación en jerarquías independientes."
+    },
+    "flyweight": {
+      "tagline": "Comparte el estado intrínseco entre miles de objetos para ahorrar memoria."
+    },
+    "iterator": {
+      "tagline": "Recorre una colección sin exponer su estructura interna."
+    },
+    "memento": {
+      "tagline": "Guarda y restaura el estado anterior de un objeto sin violar su encapsulación."
+    },
+    "prototype": {
+      "tagline": "Crea nuevos objetos clonando un prototipo ya configurado."
+    },
+    "template-method": {
+      "tagline": "Define el esqueleto de un algoritmo en la clase base; las subclases sobreescriben pasos concretos."
+    },
+    "visitor": {
+      "tagline": "Añade operaciones a objetos sin modificar sus clases, usando doble despacho."
     }
   },
   "singleton": {
@@ -894,6 +915,400 @@
     "relations": [
       "Observer difunde a suscriptores; Mediator centraliza y coordina de forma bidireccional.",
       "Facade simplifica un subsistema sin coordinarlo; el mediador sí coordina activamente."
+    ]
+  },
+  "bridge": {
+    "demo": {
+      "device": "Dispositivo",
+      "remote": "Tipo de mando",
+      "tv": "TV",
+      "radio": "Radio",
+      "remoteBasic": "Mando básico",
+      "remoteAdvanced": "Mando avanzado",
+      "power": "Encender/Apagar",
+      "mute": "Silenciar",
+      "off": "apagado",
+      "channel": "CAN",
+      "volume": "VOL",
+      "hint": "Cambia el dispositivo y el mando de forma independiente. El <strong>mismo mando</strong> funciona con cualquier dispositivo; el <strong>mismo dispositivo</strong> responde a cualquier mando. Las dos jerarquías evolucionan por separado.",
+      "usageTitle": "Código cliente: combina cualquier abstracción con cualquier implementación"
+    },
+    "intent": "Divide una clase grande o un conjunto de clases relacionadas en dos jerarquías separadas — abstracción e implementación — para que puedan desarrollarse de forma independiente.",
+    "problem": "Tienes formas (Círculo, Cuadrado) y quieres añadir colores (Rojo, Azul). Resolverlo con subclases fuerza CirculoRojo, CirculoAzul, CuadradoRojo… La jerarquía crece exponencialmente con cada nueva dimensión.",
+    "solution": "Extrae una dimensión (color/renderer) a su propia jerarquía. La abstracción guarda una referencia a la implementación y delega en ella. Añadir un nuevo color o una nueva forma nunca toca la otra jerarquía.",
+    "plain": "Dos escaleras una al lado de la otra, unidas por un puente. Puedes subir cualquier peldaño de la izquierda y engancharlo a cualquier peldaño de la derecha, de forma independiente, sin reconstruir ninguna.",
+    "analogy": "Un mando a distancia universal. El mando (abstracción) no sabe nada de la marca del dispositivo; el dispositivo (implementación) no sabe qué mando lo usa. Cambias uno sin tocar el otro.",
+    "whenToUse": [
+      "Quieres extender una clase en dos dimensiones independientes (tipo × renderer).",
+      "Necesitas cambiar la implementación en tiempo de ejecución.",
+      "Quieres evitar una jerarquía de clases que crece exponencialmente con cada nueva combinación."
+    ],
+    "pros": [
+      "Puedes desarrollar ambas jerarquías de forma independiente.",
+      "Open/Closed: añade nuevas abstracciones o implementaciones sin tocarse mutuamente."
+    ],
+    "cons": [
+      "Añade indirección — puede ser excesivo si la clase solo tiene una dimensión.",
+      "Puede ser más difícil de seguir que una jerarquía de herencia plana."
+    ],
+    "structure": [
+      "Abstracción: lógica de control de alto nivel con referencia a la implementación.",
+      "Interfaz de implementación: operaciones primitivas de las que depende la abstracción.",
+      "Implementaciones concretas: código específico de plataforma.",
+      "Abstracciones refinadas: variantes de la lógica de control."
+    ],
+    "implementation": [
+      "Identifica las dimensiones ortogonales (forma vs color, mando vs dispositivo).",
+      "Extrae una dimensión a una interfaz; la otra guarda una referencia a ella.",
+      "El cliente combina ambos lados en el constructor."
+    ],
+    "avoid": [
+      "Si solo hay una dimensión, la herencia o composición directa es más simple.",
+      "Si las dos jerarquías siempre evolucionan juntas, la separación añade indirección innecesaria."
+    ],
+    "relations": [
+      "Adapter hace que interfaces incompatibles funcionen juntas a posteriori; Bridge se diseña desde el principio.",
+      "Bridge, State y Strategy se basan todos en composición, pero resuelven problemas distintos."
+    ]
+  },
+  "flyweight": {
+    "demo": {
+      "count": "Marcadores",
+      "generate": "Generar",
+      "total": "Marcadores totales",
+      "flyweights": "Objetos flyweight",
+      "savings": "Objetos ahorrados",
+      "category": {
+        "restaurant": "Restaurante",
+        "park": "Parque",
+        "shop": "Tienda",
+        "hotel": "Hotel",
+        "museum": "Museo"
+      },
+      "hint": "Por muchos marcadores que generes, solo hay <strong>5 objetos flyweight</strong> en el pool — uno por categoría. Todos los marcadores del mismo tipo comparten el mismo objeto de estilo.",
+      "usageTitle": "Código cliente: la fábrica devuelve instancias compartidas"
+    },
+    "intent": "Permite encajar más objetos en la RAM disponible compartiendo las partes comunes del estado entre múltiples objetos en lugar de guardar todos los datos en cada objeto.",
+    "problem": "Renderizar miles de marcadores de mapa, partículas o iconos como objetos completos consume enormes cantidades de RAM cuando la mayoría de sus datos (color, icono, forma) son idénticos entre instancias.",
+    "solution": "Divide el estado en intrínseco (compartido, inmutable — guardado en el flyweight) y extrínseco (único por instancia — pasado como parámetro). Una fábrica gestiona el pool de flyweights, devolviendo uno existente cuando es posible.",
+    "plain": "En vez de hacer una copia nueva del sello para cada carta, guardas un sello y lo estampas en un sitio diferente cada vez. El sello (flyweight) se comparte; solo la posición (estado extrínseco) varía.",
+    "analogy": "Los caracteres en un procesador de texto. La letra 'A' se renderiza miles de veces, pero solo hay un objeto de fuente/glifo en memoria — solo la posición en la página cambia.",
+    "whenToUse": [
+      "Tu app debe crear un número enorme de objetos similares y la RAM es una preocupación.",
+      "La mayor parte del estado del objeto puede hacerse extrínseco (pasado desde fuera).",
+      "Los objetos se pueden agrupar en un pequeño número de tipos compartidos."
+    ],
+    "pros": [
+      "Reduce drásticamente la RAM si tienes muchos objetos similares.",
+      "Los flyweights compartidos son inmutables y por tanto seguros en concurrencia."
+    ],
+    "cons": [
+      "Se cambia RAM por CPU: el estado extrínseco debe recalcularse o pasarse en cada llamada.",
+      "Código más complejo — la división intrínseco/extrínseco no siempre es obvia."
+    ],
+    "structure": [
+      "Flyweight: guarda el estado intrínseco (compartido, inmutable).",
+      "Context: guarda el estado extrínseco (único) + referencia al flyweight.",
+      "Fábrica de flyweights: gestiona el pool y devuelve flyweights existentes cuando es posible.",
+      "Cliente: calcula el estado extrínseco y llama a los métodos del flyweight."
+    ],
+    "implementation": [
+      "Identifica qué campos son iguales en muchos objetos (intrínsecos) y cuáles son únicos (extrínsecos).",
+      "Mueve los campos intrínsecos a una clase flyweight inmutable.",
+      "Crea una fábrica que cachea flyweights por su estado intrínseco.",
+      "Guarda solo una referencia al flyweight más el estado extrínseco en cada objeto de contexto."
+    ],
+    "avoid": [
+      "Si el número de objetos es pequeño, la complejidad añadida no compensa.",
+      "Si el límite intrínseco/extrínseco no está claro o cambia a menudo."
+    ],
+    "relations": [
+      "Los nodos hoja de un Composite pueden implementarse como Flyweights para ahorrar RAM en árboles grandes.",
+      "Flyweight se parece a Singleton pero permite múltiples instancias con distintos estados intrínsecos."
+    ]
+  },
+  "iterator": {
+    "demo": {
+      "page": "Página",
+      "total": "total",
+      "items": "elementos",
+      "traversal": "Recorrido",
+      "forward": "Normal",
+      "reverse": "Inverso",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "reset": "Reiniciar",
+      "roles": {
+        "frontend": "Desarrollo frontend",
+        "backend": "Desarrollo backend",
+        "designer": "Diseño",
+        "devops": "DevOps",
+        "qa": "QA",
+        "lead": "Tech Lead",
+        "pm": "PM",
+        "data": "Análisis de datos",
+        "fullstack": "Desarrollo fullstack",
+        "mobile": "Desarrollo mobile"
+      },
+      "hint": "El componente llama a <code>hasNext()</code> y <code>next()</code> — nunca accede directamente al array interno. Cambia Normal/Inverso para sustituir el algoritmo de recorrido sin cambiar la UI.",
+      "usageTitle": "Código cliente: solo la interfaz del iterador"
+    },
+    "intent": "Permite recorrer los elementos de una colección sin exponer su representación interna (lista, árbol, pila, etc.).",
+    "problem": "Una colección puede ser una lista plana, un árbol, un grafo o una API paginada. Si el cliente codifica a mano cómo recorrerla, cambiar la estructura o el orden de recorrido rompe todo.",
+    "solution": "Extrae el recorrido a un objeto iterador con una interfaz común (hasNext / next / reset). El cliente usa el iterador, no los internos de la colección. Distintos iteradores pueden recorrer la misma colección de formas diferentes.",
+    "plain": "En vez de cambiar canal manualmente uno por uno, tienes una guía de TV. La guía (iterador) sabe cómo ir al siguiente elemento; tú no necesitas saber cómo están almacenados los canales.",
+    "analogy": "Un GPS en la ciudad. Le pides el siguiente giro — no importa si el mapa es un grafo, una cuadrícula o teselas. El navegador encapsula el recorrido.",
+    "whenToUse": [
+      "Tu colección tiene una estructura interna compleja que quieres ocultar a los clientes.",
+      "Necesitas soportar múltiples algoritmos de recorrido sobre la misma colección.",
+      "Quieres una interfaz uniforme para iterar distintos tipos de colección."
+    ],
+    "pros": [
+      "Single Responsibility: la lógica de recorrido sale de la colección.",
+      "Open/Closed: añade nuevos iteradores sin cambiar la colección ni el cliente."
+    ],
+    "cons": [
+      "Excesivo para colecciones simples donde un for basta.",
+      "Gestionar el estado del iterador puede introducir bugs con acceso concurrente."
+    ],
+    "structure": [
+      "Interfaz Iterator: hasNext(), next(), reset().",
+      "Iterador concreto: encapsula el estado de recorrido (posición actual).",
+      "Interfaz de colección: método fábrica createIterator().",
+      "Colección concreta: devuelve un iterador compatible con su estructura."
+    ],
+    "implementation": [
+      "Define la interfaz Iterator con al menos hasNext() y next().",
+      "Añade createIterator() a la colección, que devuelve el iterador.",
+      "El cliente usa solo la interfaz del iterador — nunca los internos de la colección."
+    ],
+    "avoid": [
+      "Para arrays o listas simples, un for-of es más claro.",
+      "Si solo necesitas un orden de recorrido que nunca cambia."
+    ],
+    "relations": [
+      "Los árboles Composite suelen recorrerse con Iterators.",
+      "Memento puede usarse con Iterator para guardar y restaurar la posición del recorrido."
+    ]
+  },
+  "memento": {
+    "demo": {
+      "placeholder": "Escribe algo y guarda checkpoints…",
+      "save": "Guardar checkpoint",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "history": "Historial de checkpoints",
+      "empty": "Todavía no hay checkpoints.",
+      "hint": "Cada <strong>Guardar checkpoint</strong> crea un Memento. Deshacer/Rehacer mueve un cursor de historial sin exponer el estado — el caretaker trata los mementos como tokens opacos.",
+      "usageTitle": "Uso de Originator + Caretaker"
+    },
+    "intent": "Permite guardar y restaurar el estado anterior de un objeto sin revelar los detalles de su implementación.",
+    "problem": "Quieres deshacer/rehacer en un editor de texto. Leer campos privados desde fuera viola la encapsulación. Hacerlos públicos fragiliza la clase y expone sus internos.",
+    "solution": "El editor (originador) crea su propio snapshot (memento) con acceso total a sus datos privados. El historial (caretaker) almacena mementos como tokens opacos — puede devolverlos pero nunca leer su contenido.",
+    "plain": "Como hacer una foto de tu escritorio antes de reordenarlo. Si no te gusta el resultado, miras la foto y lo vuelves a dejar como estaba — sin que nadie más sepa qué había dónde.",
+    "analogy": "Los puntos de guardado de un videojuego. El juego guarda todo su estado interno en un archivo. Puedes cargar ese archivo después para restaurar el estado exacto — sin que el sistema de guardado sepa qué había dentro.",
+    "whenToUse": [
+      "Necesitas deshacer/rehacer y leer estado privado desde fuera violaría la encapsulación.",
+      "Necesitas rollback en caso de error (operaciones transaccionales).",
+      "Quieres tomar instantáneas sin acoplar la lógica de snapshot a los internos del originador."
+    ],
+    "pros": [
+      "Produce instantáneas sin violar la encapsulación.",
+      "El caretaker es simple — solo guarda y devuelve mementos."
+    ],
+    "cons": [
+      "Puede consumir mucha RAM si las instantáneas son grandes o frecuentes.",
+      "El caretaker debe rastrear el ciclo de vida del originador para destruir mementos obsoletos."
+    ],
+    "structure": [
+      "Originador: crea y restaura sus propios mementos.",
+      "Memento: instantánea inmutable del estado del originador.",
+      "Caretaker: guarda mementos en un historial, mueve un cursor y nunca lee su contenido."
+    ],
+    "implementation": [
+      "Añade save() → Memento y restore(m) al originador.",
+      "Haz el Memento inmutable (solo constructor, sin setters).",
+      "El caretaker avanza y retrocede por los mementos para deshacer/rehacer — los trata como cajas negras."
+    ],
+    "avoid": [
+      "Si el estado es trivial y público, una simple asignación puede bastar.",
+      "Si las instantáneas son costosas (estado grande), considera diffs incrementales."
+    ],
+    "relations": [
+      "Command + Memento juntos: los comandos ejecutan acciones, los mementos guardan el estado antes de cada una.",
+      "Prototype puede ser una alternativa más simple si el objeto es fácil de clonar en profundidad."
+    ]
+  },
+  "prototype": {
+    "demo": {
+      "templates": "Registro de prototipos",
+      "clone": "Clonar",
+      "cloneOf": "Clon de",
+      "editHint": "Edita el título — el prototipo original no se ve afectado.",
+      "origNote": "Título del prototipo original:",
+      "hint": "Clonar copia la configuración en profundidad. Modificar el título o las etiquetas del clon nunca cambia el prototipo del registro.",
+      "usageTitle": "Clonar y personalizar — el original intacto",
+      "cards": {
+        "product": {
+          "title": "Tarjeta de producto",
+          "subtitle": "Elemento de e-commerce",
+          "tags": ["destacado", "oferta"]
+        },
+        "article": {
+          "title": "Tarjeta de artículo",
+          "subtitle": "Entrada de blog",
+          "tags": ["tecnología", "tutorial"]
+        },
+        "profile": {
+          "title": "Perfil de usuario",
+          "subtitle": "Miembro del equipo",
+          "tags": ["admin", "activo"]
+        }
+      }
+    },
+    "intent": "Permite copiar objetos existentes sin que tu código dependa de sus clases.",
+    "problem": "Necesitas muchos objetos ligeramente distintos del mismo tipo. Construir cada uno desde cero con constructores es repetitivo y acopla el cliente a las clases concretas. Copiar desde fuera es imposible si los campos son privados.",
+    "solution": "Cada objeto implementa clone() que se copia a sí mismo, incluidos los campos privados. Un registro de prototipos guarda objetos preconfigurados listos para clonar. El cliente clona un prototipo y personaliza la copia.",
+    "plain": "En vez de rellenar un formulario nuevo desde cero cada vez, coges una plantilla, la fotocopias y escribes tus cambios en la copia. El original queda en blanco para la próxima vez.",
+    "analogy": "La mitosis celular. Una célula se divide en dos copias idénticas. Cada copia tiene todos los datos del padre y luego evoluciona de forma independiente.",
+    "whenToUse": [
+      "La creación de objetos es costosa (config compleja, llamada de red) y prefieres clonar una instancia ya lista.",
+      "Necesitas muchos objetos ligeramente distintos y configurar cada uno desde cero es repetitivo.",
+      "Quieres desacoplar el cliente de la clase concreta que se instancia."
+    ],
+    "pros": [
+      "Clona objetos complejos sin acoplarte a su clase.",
+      "Los prototipos preconstruidos en un registro sustituyen a código de fábrica repetitivo."
+    ],
+    "cons": [
+      "Clonar en profundidad objetos con referencias circulares puede ser complicado.",
+      "Las subclases deben implementar clone() correctamente."
+    ],
+    "structure": [
+      "Interfaz Prototype con un método clone().",
+      "Prototipos concretos que implementan clone() (copia profunda de su estado).",
+      "Registro de prototipos: mapa de instancias con nombre, preconfiguradas y listas para clonar.",
+      "Cliente: pide un prototipo al registro y llama a clone()."
+    ],
+    "implementation": [
+      "Define una interfaz Cloneable con un método clone().",
+      "Implementa clone() copiando todos los campos — asegúrate de que arrays y objetos anidados se copian en profundidad.",
+      "Construye un registro de prototipos con instancias preconfiguradas.",
+      "El cliente clona del registro y modifica la copia."
+    ],
+    "avoid": [
+      "Si la construcción es sencilla y barata, un new con objeto de configuración es más claro.",
+      "Si los objetos tienen muchas referencias mutables compartidas, la copia profunda se complica."
+    ],
+    "relations": [
+      "Abstract Factory puede usar Prototype internamente para crear productos.",
+      "Prototype puede sustituir a Memento cuando el objeto es fácil de clonar en profundidad."
+    ]
+  },
+  "template-method": {
+    "demo": {
+      "format": "Formato de exportación",
+      "input": "Datos de entrada",
+      "output": "Salida",
+      "hint": "Los tres exportadores llaman al mismo método plantilla <code>export()</code>. Los pasos obligatorios varían por subclase; <code>buildFooter</code> es un hook opcional con valor por defecto.",
+      "usageTitle": "Llamar al mismo método plantilla en distintas subclases"
+    },
+    "intent": "Define el esqueleto de un algoritmo en la clase base, pero deja que las subclases sobreescriban pasos específicos sin cambiar la estructura del algoritmo.",
+    "problem": "Varias clases comparten el mismo flujo de algoritmo (abrir → parsear → procesar → exportar) pero difieren en unos pocos pasos. Duplicar el código compartido en cada clase dificulta el mantenimiento.",
+    "solution": "La clase base define el método plantilla que llama a los pasos en orden. Las subclases sobreescriben solo los pasos que difieren. El método plantilla en sí nunca se sobreescribe.",
+    "plain": "Una receta que dice «calienta la sartén, añade el relleno, dobla, sirve». Todos siguen la misma receta, pero el relleno de cada cocinero es diferente. La secuencia está fijada; solo varía el paso de los ingredientes.",
+    "analogy": "Un plano de vivienda. Los cimientos, paredes y tejado son el esqueleto fijo; el diseño interior (pintura, muebles) queda a elección del propietario. Misma estructura, detalles distintos.",
+    "whenToUse": [
+      "Varias clases comparten el mismo esqueleto de algoritmo pero difieren en unos pocos pasos.",
+      "Quieres evitar duplicar el código invariante en las subclases.",
+      "Quieres ofrecer puntos de extensión (hooks) en un algoritmo sin exponer toda su estructura."
+    ],
+    "pros": [
+      "Elimina la duplicación de código — el esqueleto compartido vive en un único sitio.",
+      "Open/Closed: añade variantes del algoritmo añadiendo subclases, sin modificar la base."
+    ],
+    "cons": [
+      "Viola el Principio de Sustitución de Liskov si las subclases sobreescriben pasos de formas inesperadas.",
+      "Cuantos más pasos abstractos, más difícil seguir el algoritmo de un vistazo."
+    ],
+    "structure": [
+      "Clase abstracta: el método plantilla llama a los pasos en orden.",
+      "Operaciones primitivas abstractas: pasos que las subclases deben implementar.",
+      "Hooks: pasos opcionales con implementación por defecto (a menudo vacía).",
+      "Subclases concretas: implementan los pasos requeridos."
+    ],
+    "implementation": [
+      "Identifica las partes invariantes del algoritmo y muévelas al método plantilla.",
+      "Convierte las partes variables en métodos abstractos (o hooks con valores por defecto).",
+      "Las subclases implementan solo los pasos que difieren."
+    ],
+    "avoid": [
+      "Si las subclases necesitan reordenar los pasos — Strategy da más flexibilidad.",
+      "Si el algoritmo tiene muchos pasos con pocas diferencias — la composición puede ser más limpia."
+    ],
+    "relations": [
+      "Strategy usa composición para intercambiar algoritmos completos; Template Method usa herencia para variar pasos.",
+      "Factory Method es a menudo una especialización de Template Method (un paso es la fábrica)."
+    ]
+  },
+  "visitor": {
+    "demo": {
+      "docTitle": "Documento (nodos mixtos)",
+      "visitorTitle": "Aplicar un visitante",
+      "result": "Resultado",
+      "wordCount": "Conteo de palabras",
+      "plainText": "Texto plano",
+      "stats": "Estadísticas",
+      "words": "{{count}} palabras",
+      "statsResult": "Textos: {{texts}} · Imágenes: {{images}} ({{pixels}}px total) · Enlaces: {{links}}",
+      "sample": {
+        "text1": "Los patrones de diseño son soluciones reutilizables a problemas comunes de software.",
+        "heroAlt": "Banner principal",
+        "text2": "Visitor permite añadir operaciones sin cambiar las clases.",
+        "refactoring": "Refactoring Guru",
+        "diagramAlt": "Diagrama UML",
+        "text3": "El doble despacho es el mecanismo clave detrás de Visitor.",
+        "wikipedia": "Wikipedia: Visitor"
+      },
+      "hint": "Cada nodo llama a <code>v.visit*(this)</code> — doble despacho. Añadir una operación = nueva clase Visitor; añadir un nuevo tipo de nodo = actualizar todos los visitors.",
+      "usageTitle": "Aplicar distintos visitantes al mismo documento"
+    },
+    "intent": "Permite separar algoritmos de los objetos sobre los que operan, añadiendo nuevas operaciones sin modificar las clases.",
+    "problem": "Necesitas añadir múltiples operaciones no relacionadas (conteo de palabras, exportar, validar) a una jerarquía de clases (TextNode, ImageNode, LinkNode). Añadir cada una directamente contamina las clases y requiere modificarlas cada vez.",
+    "solution": "Cada clase de nodo solo tiene accept(visitor). Cada visitor implementa un método visitX() por tipo de nodo. El doble despacho enruta la llamada: node.accept(v) llama a v.visitText(this) — el método correcto para el tipo correcto, sin condicionales.",
+    "plain": "Un inspector visita cada habitación de un edificio y hace un trabajo diferente según el tipo de habitación — revisa la electricidad en la sala de servidores, las salidas de emergencia en la cocina. Las habitaciones no cambian; solo mandas a un inspector diferente.",
+    "analogy": "Un agente de seguros visitando edificios. Según el tipo (casa, banco, cafetería) ofrece una póliza diferente. Los edificios no cambian — el comportamiento del agente se adapta a cada tipo.",
+    "whenToUse": [
+      "Necesitas añadir muchas operaciones no relacionadas a una jerarquía de clases estable sin modificarla.",
+      "Quieres acumular estado a través de varios objetos de distintos tipos (p. ej. recoger estadísticas de un documento).",
+      "La jerarquía de clases cambia poco pero se añaden nuevas operaciones a menudo."
+    ],
+    "pros": [
+      "Open/Closed: añade nuevas operaciones añadiendo clases visitor — los nodos existentes no se tocan.",
+      "Single Responsibility: cada visitor encapsula una operación."
+    ],
+    "cons": [
+      "Añadir un nuevo tipo de nodo requiere actualizar todos los visitors existentes.",
+      "Los visitors pueden necesitar acceso al estado privado del elemento — rompe la encapsulación."
+    ],
+    "structure": [
+      "Interfaz Visitor: un método visitX() por tipo concreto de elemento.",
+      "Visitors concretos: implementan la operación para cada tipo de elemento.",
+      "Interfaz Element: método accept(visitor).",
+      "Elementos concretos: llaman al método correcto del visitor mediante doble despacho."
+    ],
+    "implementation": [
+      "Añade accept(visitor) a cada clase de elemento — llama a visitor.visit*(this).",
+      "Define la interfaz Visitor con un método por tipo de elemento.",
+      "Cada visitor concreto implementa la operación para todos los tipos de elemento."
+    ],
+    "avoid": [
+      "Si la jerarquía de elementos cambia a menudo — cada nuevo elemento requiere actualizar todos los visitors.",
+      "Si los elementos deben ser completamente opacos (el visitor necesita acceso a los internos)."
+    ],
+    "relations": [
+      "Los árboles Composite suelen procesarse con Visitor para operaciones recursivas.",
+      "Iterator puede usarse para recorrer una colección mientras Visitor procesa cada elemento."
     ]
   }
 }
